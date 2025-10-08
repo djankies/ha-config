@@ -1,0 +1,635 @@
+  # https://github.com/eoncire/HA_bed_presence
+- sensor:
+    # bed sensors
+    - name: Right Bed Sensor
+      unique_id: eb44be49-753e-4dac-b6c4-7fc790ba1f59
+      icon: >-
+        {% if is_state('input_boolean.daniel_bed_status', 'on') %}
+        mdi:bed-king
+        {% else %}
+        mdi:bed-king-outline
+        {% endif %}
+      state: >- 
+        {% if is_state('input_boolean.daniel_bed_status', 'on') %}
+          In bed
+        {% else %}
+          Out of bed
+        {% endif %}
+
+    - name: Left Bed Sensor
+      unique_id: 1788066a-590e-494c-9b33-029b8ade93df
+      icon: >
+        {% if is_state("input_boolean.ryan_bed_status", "on") %}
+        mdi:bed-king
+        {% else %}
+        mdi:bed-king-outline
+        {% endif %}
+      state: >- 
+        {% if is_state("input_boolean.ryan_bed_status", "on") %}
+          In bed
+        {% else %}
+          Out of bed
+        {% endif %}
+
+    - name: 'Bed Occupants Count'
+      unique_id: 02534ff9-70e0-42df-baa6-ce2f3258678e
+      icon: mdi:bed
+      state: >-
+        {% if is_state("input_boolean.ryan_bed_status", "on") 
+        and is_state("input_boolean.daniel_bed_status", "on") %}
+          2
+        {% elif is_state("input_boolean.ryan_bed_status", "on") 
+        or is_state("input_boolean.daniel_bed_status", "on") %}
+          1
+        {% elif is_state("input_boolean.ryan_bed_status", "off") 
+        and is_state("input_boolean.daniel_bed_status", "off") %}
+          0
+        {% else %}
+          error
+        {% endif %}
+
+  #### Count Sensors ####
+    - name: "Fans On"
+      unique_id: 469d5164-7b55-40d8-97f8-a98534a925a7
+      icon: mdi:ceiling-fan
+      state: >-
+        {{ expand('fan.all_fans')
+          | selectattr('state','eq','on')
+          | list | length | string }}
+
+    - name: "Lights On"
+      unique_id: afedb553-ad33-4d58-9c79-bd814856c1bc
+      icon: mdi:lightbulb
+      state: >-
+        {{ expand('light.all_lights')
+          | selectattr('state','eq','on')
+          | list | length |string }}
+
+    - name: "Entry Doors Open"
+      unique_id: d4a954b0-44b6-472b-a3f5-ff86f49f2a69
+      state: >-
+        {% if expand('group.entry_doors')|selectattr('state','eq','Open')|list|count == 0 %}
+        All closed
+        {% else %}
+        {{ expand('group.entry_doors')|selectattr('state','eq','Open')|list|count }}
+        {% endif %}
+      icon: >-
+        {% if expand('group.entry_doors')|selectattr('state','eq','Open')|list|count == 0 %}
+        mdi:door-closed
+        {% else %}
+          mdi:door-open
+          {% endif %}
+
+    - name: "Low Battery Count"
+      unique_id: d889058d-523e-4b17-aa37-e47e90c1a939
+      state: >-
+        {% set data = namespace(numbers=[]) %}
+        {% set reject_list = 
+            [
+              'sensor.braava_jet_battery_level',
+              'sensor.skye_collar_battery_level',
+            ] %}
+        {% set list = states.sensor 
+          |selectattr('attributes.device_class','eq','battery')
+          |map(attribute='entity_id')
+          |reject('search','phone')
+          |reject('search','ipad')
+          |reject('search','watch')
+          |reject('in',reject_list)
+          |list-%}
+        {% for item in list %}
+          {%- if not states(item) in ['unknown','none','unavailable'] -%}
+            {% set data.numbers = data.numbers + [states(item)|int] %}
+          {% endif %}
+        {% endfor %}
+        {{data.numbers|select('lt',10)|list|count}}
+      icon: >-
+        {% set data = namespace(numbers=[]) %}
+        {%- for item in states.sensor 
+          |selectattr('attributes.device_class','eq','battery')
+          |map(attribute='entity_id')
+          |reject('search','phone')
+          |reject('search','ipad')
+          |reject('search','watch')
+          |list-%}
+        {%- if not states(item) in ['unknown','none','unavailable'] -%}
+          {% set data.numbers = data.numbers + [states(item)|int] %}
+        {% endif %}
+        {% endfor %}
+        {% if data.numbers|select('lt',10)|list|count > 0 %}
+        mdi:battery-check
+        {% else %}mdi:battery-alert
+        {% endif %}
+
+    - name: "Unavailable Entities Count"
+      unique_id: 2625f069-a1cc-4c59-9701-0a3a6d32f825
+      state: >-
+        {% set data = namespace(numbers=[]) %}
+        {%- for item in states 
+          |selectattr('state','eq','unavailable')
+          |map(attribute='entity_id')
+          |list-%}
+          {% if not item in expand('group.ignored_entities')|map(attribute='entity_id')|list 
+          and not "espresense" in item.entity_id %}
+          {% set data.numbers = data.numbers + [state_attr(item,'name')] %}
+          {% endif %}
+        {% endfor %}
+        {{data.numbers|list|count}}
+      icon: >-
+        {% set data = namespace(numbers=[]) %}
+        {%- for item in states 
+          |selectattr('state','eq','unavailable')
+          |map(attribute='entity_id')
+          |list-%}
+          {% if not item in expand('group.ignored_entities')|map(attribute='entity_id')|list %}
+          {% set data.numbers = data.numbers + [state_attr(item,'name')] %}
+          {% endif %}
+        {% endfor %}
+        {% if data.numbers|list|count > 0 %}mdi:alert-circle
+        {% else %}mdi:check-circle
+        {% endif %}
+
+    - name: "HACS Update 1"
+      unique_id: b872c2dd-1dee-4e24-a564-bf6383ca9af2
+      state: >
+        {% set list = states.sensor.hacs.attributes.repositories %}
+        {% if list|count >= 1 %}
+        {{ list[0]['display_name'] }}
+        {% else %}none
+        {% endif %}
+
+    - name: "HACS Update 2"
+      unique_id: 65de3981-43d5-4159-b278-0f25d7bd8c77
+      state: >
+        {% set list = states.sensor.hacs.attributes.repositories %}
+        {% if list|count >= 2 %}
+        {{ list[1]['display_name'] }}
+        {% else %}none
+        {% endif %}
+
+    - name: "HACS Update 3"
+      unique_id: 2e5764ae-d991-4d03-b1fb-6fbba7589f2e
+      state: >
+        {% set list = states.sensor.hacs.attributes.repositories %}
+        {% if list|count >= 3 %}
+        {{ list[2]['display_name'] }}
+        {% else %}none
+        {% endif %}
+
+    - name: "HACS Update 4"
+      unique_id: 24b14dae-d72a-4c04-ad2c-99a0103b441c
+      state: >
+        {% set list = states.sensor.hacs.attributes.repositories %}
+        {% if list|count >= 4 %}
+        {{ list[3]['display_name'] }}
+        {% else %}none
+        {% endif %}
+
+    - name: "HACS Update 5"
+      unique_id: bd08ae52-7940-4553-bad5-0f6d79fbfa6f
+      state: >
+        {% set list = states.sensor.hacs.attributes.repositories %}
+        {% if list|count >= 5 %}
+        {{ list[4]['display_name'] }}
+        {% else %}none
+        {% endif %}
+
+    - name: "HACS Update 6"
+      unique_id: ea2cd2ea-d18f-4c2b-ba82-8b27aa3f4911
+      state: >
+        {% set list = states.sensor.hacs.attributes.repositories %}
+        {% if list|count >= 6 %}
+        {{ list[5]['display_name'] }}
+        {% else %}none
+        {% endif %}
+
+    - name: "HACS Update 7"
+      unique_id: a6b002ff-ede0-4a8f-9a6b-9ea3cb2a30c5
+      state: >
+        {% set list = states.sensor.hacs.attributes.repositories %}
+        {% if list|count >= 7 %}
+        {{ list[6]['display_name'] }}
+        {% else %}none
+        {% endif %}
+
+    - name: "Update Available Count"
+      unique_id: 42f309fa-912f-4e31-a343-8075fd1f4afa
+      state: >-
+        {% set data = namespace(numbers=[]) %}
+        {%- for item in states.update 
+          |selectattr('state','eq','on')
+          |map(attribute='entity_id')
+          |list-%}
+          {% set data.numbers = data.numbers + [item] %}
+        {% endfor %}
+        {{data.numbers|list|count + states('sensor.hacs')|int }}
+      icon: >-
+        {% set data = namespace(numbers=[]) %}
+        {%- for item in states.update 
+          |selectattr('state','eq','on')
+          |map(attribute='entity_id')
+          |list-%}
+          {% set data.numbers = data.numbers + [item] %}
+        {% endfor %}
+        {% if data.numbers|list|count + states('sensor.hacs')|int > 0 %}mdi:update
+        {% else %}mdi:check
+          {% endif %}
+
+    - name: "Living Room Lights On Count"
+      unique_id: 8d608c27-4701-4cb0-9075-053c6d6035af
+      state: >-
+        {% set list = state_attr('light.living_room_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Kitchen Lights On Count"
+      unique_id: 39467e15-c001-46cb-9e66-c4f302027429
+      state: >-
+        {% set list = state_attr('light.kitchen_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Master Suite Lights On Count"
+      unique_id: 79d9568b-123a-4f9d-ad95-e78b25d17077
+      state: >-
+        {% set list = state_attr('light.master_suite_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Loft Lights On Count"
+      unique_id: 2cea3b79-ba79-4205-a1ec-deff188eb3ff
+      state: >-
+        {% set list = state_attr('light.loft_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Office Lights On Count"
+      unique_id: c72fe7f9-4e60-4a24-b1eb-5193dfd8d781
+      state: >-
+        {% set list = state_attr('light.office_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Guest Bedroom Lights On Count"
+      unique_id: bfa9acd6-8612-4820-962f-278b3af871c7
+      state: >-
+        {% set list = state_attr('light.guest_bedroom_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Outdoors Lights On Count"
+      unique_id: ccc4ad6e-d033-41e9-b9a0-d5b6becceabb
+      state: >-
+        {% set list = state_attr('light.outdoors_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Closet & Hallway Lights On Count"
+      unique_id: edc87916-96a6-436d-8565-460863450f9f
+      state: >-
+        {% set list = state_attr('light.closet_hallway_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Upstairs Bathroom Lights On Count"
+      unique_id: 786f2492-f5b4-4bcd-a70b-859e63f699a5
+      state: >-
+        {% set list = state_attr('light.upstairs_bathroom_lights','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: "Master Suite Fans On Count"
+      unique_id: ab55f7db-54df-460d-9a61-337eca50d0aa
+      state: >-
+        {% set list = state_attr('fan.master_suite_fans','entity_id') %}
+        {% set filtered_list = namespace(items=[]) %}
+        {% for item in list %}
+          {% if states(item) == 'on' %}
+            {% set filtered_list.items = filtered_list.items + [item] %}
+          {% endif %}
+        {% endfor %}
+        {{filtered_list.items|count}}
+
+    - name: Missing Entities & Services
+      unique_id: d6ba44f9-a160-41a3-86bf-ae17d45433a4
+      state: >-
+        {{ states('sensor.watchman_missing_entities') | int + states('sensor.watchman_missing_services') | int }}
+      icon: >-
+        {% if states('sensor.watchman_missing_entities') | int 
+        + states('sensor.watchman_missing_services') | int 
+        == 0 %}mdi:check
+        {% else %}mdi:exclamation
+        {% endif %}
+
+    - name: Unknown Entity States Count
+      unique_id: 80dd35c8-9682-4881-ba36-8afec973e08c
+      state: >-
+        {% set data = namespace(numbers=[]) %}
+        {%- for item in states 
+          |selectattr('state','eq','unknown')
+          |list-%}
+          {% if not item.attributes.device_class == 'update' 
+          and not "Identify" in item.attributes.friendly_name
+          and not "Restart" in item.attributes.friendly_name
+          and not "Hold" in item.attributes.friendly_name
+          and not "Roku" in item.attributes.friendly_name
+          and not "button" in item.entity_id
+          and not "Entry Doors" in item.attributes.friendly_name
+          and not "Downstairs Current Mode" in item.attributes.friendly_name %}
+          {% set data.numbers = data.numbers + [item.attributes.friendly_name] %}
+          {% endif %}
+        {% endfor %}
+        {{data.numbers|list|count}}
+
+  # Door Status Sensors
+
+    - name: Patio Door Status
+      unique_id: 8bd6f158-652f-4580-be55-660d621b0f8a
+      state: >- 
+        {% if states('binary_sensor.patio_door_contact_sensor_1_status') == 'on' 
+        or states('binary_sensor.patio_door_contact_sensor_2_status') == 'on' %}
+        Open
+        {% else %}
+        Closed
+        {% endif %}
+      icon: >-
+        {% if states('binary_sensor.patio_door_contact_sensor_1_status') == 'on' 
+        or states('binary_sensor.patio_door_contact_sensor_2_status') == 'on' %}
+        mdi:door-sliding-open
+        {% else %}
+        mdi:door-sliding
+        {% endif %}
+
+    - name: Front Door Status
+      unique_id: 115d3b21-86e1-4b1e-8c12-1511841dcc43
+      state: >-
+        {% if states('binary_sensor.front_door_4') == 'on' %}
+        Open
+        {% else %}
+        Closed
+        {% endif %}
+      icon: >-
+        {% if states('binary_sensor.front_door_4') == 'on' %}
+        mdi:door-open
+        {% else %}
+        mdi:door-closed
+        {% endif %}
+
+    - name: "Garage Entry Door Status"
+      unique_id: dc1e77a2-e531-427b-8398-f6a6940b23a9
+      state: >-
+        {% if states('binary_sensor.garage_entry_door_3') == 'on' %}
+        Open
+        {% else %}
+        Closed
+        {% endif %}
+      icon: >-
+        {% if states('binary_sensor.garage_entry_door_3') == 'on' %}
+        mdi:door-open
+        {% else %}
+        mdi:door-closed
+        {% endif %}
+
+  # Weather Sensors
+    - name: 'What to wear today'
+      unique_id: 3c9b9479-3ba0-4f38-b59e-8232e0216952
+      state: >-
+        {% if state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 32 %}
+          full winter gear
+        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 46 %}
+          long pants & a heavy jacket
+        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 58 %}
+          long pants & a sweater or jacket
+        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 68 %}
+          Long pants & a light sweater or jacket
+        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 78 %}
+          long pants & a T-shirt
+        {% else %}
+          shorts & a T-shirt
+        {% endif %}
+
+    - name: 'Need an umbrella today'
+      unique_id: 1aebd8fa-2924-4f14-9722-3488bbb90f21
+      state: >-
+        {% if state_attr('weather.openweathermap','forecast')[0]['precipitation_probability'] > 10 %}
+          true
+        {% else %}
+          false
+        {% endif %}
+
+  # for tutorial
+    - name: "TV Backlight Brightness"
+      unique_id: 55da4f4c-462d-405a-a5ef-82415682b30f
+      icon: mdi:television
+      state: >-
+        {% if states('light.living_room_tv_backlight') == 'on' %}
+        {{ state_attr('light.living_room_tv_backlight','brightness')}}
+        {% else %}0
+        {% endif %}
+
+    - name: "Chandelier Brightness"
+      unique_id: 42ecf06f-ca23-47ea-b4dd-ea34c6666480
+      state: "{{(state_attr('light.dining_room_chandelier','brightness')|float/2.55)|round}}"
+
+  # Car
+    - name: "Mazda CX-5"
+      unique_id: 36046833-81dc-459a-93fe-6e5d1789259c
+      state: >-
+        {% if states('binary_sensor.bluecharm_beacon_1') == 'on' %}
+          In Garage
+        {% elif states('binary_sensor.bluecharm_beacon_1') == 'off' %}
+          Not in Garage
+        {% else %}
+          Unavailable
+        {% endif %}
+      icon: >-
+        {% if states('binary_sensor.bluecharm_beacon_1') == 'on'%}
+          mdi:car-connected
+        {% else %}
+          mdi:car-off
+        {% endif %}
+
+  # Human Time
+    - name: "Time"
+      state: "{{as_timestamp(now())|timestamp_custom('%-I:%M %p')}}"
+      icon: mdi:clock
+
+  # rpi sensors
+  # https://github.com/ironsheep/RPi-Reporter-MQTT2HA-Daemon#installation
+    - name: AdGuard RPI Memory Used Pct
+      unique_id: 2b1c12fd-fe4e-4cbd-9640-c126f490dac9
+      state: >-
+        {{ 100*(1- (state_attr('sensor.rpi_monitor_raspberrypi','memory')['free_mb']|int
+        /state_attr('sensor.rpi_monitor_raspberrypi','memory')['size_mb'] | int))|round(3)
+        }}
+      unit_of_measurement: "%"
+
+    - name: AdGuard RPI Memory Free
+      unique_id: 91a5a141-5122-4015-b930-1b406514d0ab
+      state: >-
+        {{ state_attr('sensor.rpi_monitor_raspberrypi','memory')['free_mb'] }}
+      unit_of_measurement: "MB"
+
+    - name: AdGuard RPI CPU Use 15 Min Avg
+      unique_id: 75a43680-02d7-4107-8668-8be61aef7dd2
+      state: >-
+        {{state_attr('sensor.rpi_monitor_raspberrypi','cpu')['load_15min_prcnt']}}
+      unit_of_measurement: "%"
+
+    - name: AdGuard RPI CPU Use 5 Min Avg
+      unique_id: e67b833a-675b-4427-90dc-5e0e8a16f201
+      state: >-
+        {{state_attr('sensor.rpi_monitor_raspberrypi','cpu')['load_5min_prcnt']}}
+      unit_of_measurement: "%"
+
+    - name: AdGuard RPI CPU Use 1 Minute Average 
+      unique_id: 37c55272-3a18-4f1d-9b26-7d835f947c80
+      state: >-
+        {{state_attr('sensor.rpi_monitor_raspberrypi','cpu')['load_1min_prcnt']}}
+      unit_of_measurement: "%"
+
+    - name: AdGuard RPI Throttling
+      unique_id: 080a665f-ab75-4758-8cad-2a127203d2e1
+      state: >-
+        {{state_attr('sensor.rpi_monitor_raspberrypi','throttle')[1]}}
+
+    - name: AdGuard RPI Uptime
+      unique_id: 06fe6670-f5e0-4605-b482-51842b10c948
+      state: >-
+        {{ state_attr('sensor.rpi_monitor_raspberrypi','up_time') }}
+
+    - name: RPI Health
+      unique_id: 26e28f74-6966-4e1d-af74-3be9cd928fe7
+      state: >-
+        {% if states('sensor.adguard_rpi_throttling') | string | lower == 'not throttled'
+          and states('sensor.adguard_rpi_cpu_use_5_min_avg') | float < 80.0
+          and states('sensor.adguard_rpi_memory_used_pct') | float < 80.0
+          and states('sensor.rpi_temp_raspberrypi') | float < 170.0
+          and states('sensor.rpi_used_raspberrypi') | float < 80.0 %}
+          Okay
+        {% else %}
+          Requires attention
+        {% endif %}
+      icon: >-
+        {% if states('sensor.adguard_rpi_throttling') | string | lower == 'not throttled'
+          and states('sensor.adguard_rpi_cpu_use_5_min_avg') | float < 80.0
+          and states('sensor.adguard_rpi_memory_used_pct') | float < 80.0
+          and states('sensor.rpi_temp_raspberrypi') | float < 170.0
+          and states('sensor.rpi_used_raspberrypi') | float < 80.0 %}
+          mdi:check
+        {% else %}
+          mdi:exclamation
+        {% endif %}
+
+  # NUC system health
+    - name: NUC System Health
+      unique_id: 02d904f4-39a9-4cca-8fa1-22b7b04ab84e
+      state: >-
+        {% if states('sensor.memory_use_percent') | int < 80
+          and states('sensor.disk_use') | int < 80
+          and states('sensor.network_cabinet_weather_sensor_temperature') | int < 90
+          and states('sensor.nuc_cpu_temp') | int < 115
+          and states('sensor.processor_use') | int < 80 %}
+          Okay
+        {% else %}
+          Requires attention
+        {% endif %}
+      icon: >-
+        {% if states('sensor.memory_use_percent') | int < 80
+          and states('sensor.disk_use') | int < 80
+          and states('sensor.network_cabinet_weather_sensor_temperature') | int < 90
+          and states('sensor.nuc_cpu_temp') | int < 115
+          and states('sensor.processor_use') | int < 80 %}
+          mdi:check
+        {% else %}
+          mdi:exclamation
+        {% endif %}
+      attributes:
+        memory_use: "{{ states('sensor.memory_use_percent') }}"
+        disk_use: "{{ states('sensor.disk_use') }}"
+        network_cabinet_temperature: "{{ states('sensor.network_cabinet_weather_sensor_temperature') }}"
+        cpu_temp: "{{ states('sensor.network_cabinet_weather_sensor_temperature') }}"
+        processor_use: "{{ states('sensor.processor_use') }}"
+        message: >-
+          {% if states('sensor.memory_use_percent') | int > 80 %}
+            memory use is above 80%
+          {% elif states('sensor.disk_use') | int > 80 %}
+            disk use is above 80%
+          {% elif states('sensor.network_cabinet_weather_sensor_temperature') | int > 90 %}
+            network cabinet temperature is above 90ºF
+          {% elif states('sensor.nuc_cpu_temp') | int > 115 %}
+            CPU temperature is above 115ºF
+          {% elif states('sensor.processor_use') | int > 80 %}
+            processor use is above 80%
+          {% else %}
+            none
+          {% endif %}
+
+  # Alarm system
+    - name: 'Alarm System'
+      icon: >-
+        {% if is_state("input_boolean.armed", "on") %}
+        mdi:shield-home
+        {% else %}
+        mdi:shield-home-outline
+        {% endif %}
+      state: >-
+        {% if is_state("input_boolean.armed", "on") %}
+          Armed
+        {% else %}
+          Disarmed
+        {% endif %}
+
+    - name: Daniel Direction of Travel
+      state: '{{ states.proximity.home.attributes.dir_of_travel }}'  
+
+- binary_sensor:
+    - name: Garage Door Status
+      unique_id: 63a0b9c7-90ea-49d0-9085-37080f07f517 
+      state: "{{ is_state('binary_sensor.garage_contact_sensor_status','on') }}"
+      delay_on: 00:00:15

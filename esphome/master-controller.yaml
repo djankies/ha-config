@@ -1,0 +1,44 @@
+esphome:
+  name: master-controller
+  friendly_name: master-controller
+
+esp32:
+  board: lolin_s2_mini
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "mIT+nRBzQ8dpaIbr9rJ0Qz1DMkAYncY200cBDVGtjBI="
+
+ota:
+  password: "aa0c91d2a78c7d3911294d5aceab33a5"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Master-Controller"
+    password: "rEbDf9Y7se1E"
+
+captive_portal:
+
+output:
+  - platform: gpio
+    pin: 5
+    inverted: true
+    id: trigger
+
+button:
+  - platform: output
+    name: "Trigger"
+    output: trigger
+    duration: 500ms
+    
+  

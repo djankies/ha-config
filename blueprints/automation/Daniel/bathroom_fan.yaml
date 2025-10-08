@@ -1,0 +1,60 @@
+blueprint:
+  name: Bathroom Humidity Control
+  description: >
+    turn on a switch when the humidity rises above a threshold 
+    and turn off the switch when the humidity falls below a different threshold
+  input:
+    humidity_sensor:
+      name: Humidity Sensor
+      description: >
+        this is the sensor the automation will use to control 
+        the fan or switch.
+      selector:
+        target:
+          entity: 
+            domain: sensor
+    humidity_ceiling:
+      name: Humidity Ceiling
+      description: >
+        When the humidity rises above this threshold 
+        the switch will turn on.
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+          unit_of_measurement: '%'
+    humidity_floor:
+      name: Humidity Floor
+      description: >
+        When the humidity lowers below this threshold 
+        the fan will turn off.
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: slider
+          unit_of_measurement: '%'
+    switch:
+      name: Fan or Switch
+      description: This is the fan or switch that the automation will control.
+      selector:
+        entity:
+          domain: ['sensor','fan']
+  domain: automation
+  trigger:
+  - type: template
+    value_template: "{{ states(!input humidity_sensor) > !input humidity_ceiling }}"
+    domain: sensor
+    id: 'turn_on'
+  - type: template
+    value_template: "{{ states(!input humidity_sensor) < !input humidity_floor }}"
+    id: 'turn_off'
+  action:
+    - service: >
+        {% if trigger.data.id == 'turn_on' %}homeassistant.turn_on
+        {% elif trigger.data.id == 'turn_off' %}homeassistant.turn_off
+        {% endif %}
+      target: !input switch

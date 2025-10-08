@@ -1,0 +1,37 @@
+
+
+# Individuals (update these)
+- name: DANIEL
+  platform: group
+  services:
+    - service: mobile_app_daniel_s_iphone_14_pro_max
+    - service: mobile_app_daniels_ipad_pro
+    - service: mobile_app_daniels_imac_pro
+
+- name: KELLIE
+  platform: group
+  services:
+    - service: mobile_app_kellies_iphone
+
+- name: CARY
+  platform: group
+  services:
+    - service: mobile_app_carys_iphone
+
+- name: RACHEL
+  platform: group
+  services:
+    - service: mobile_app_iphone_3
+
+# notification groups (don't update these)
+- name: FAMILY
+  platform: group
+  services:
+    - service: kellie
+    - service: cary
+    - service: rachel
+
+- name: RESIDENTS
+  platform: group
+  services:
+    - service: daniel

@@ -1,0 +1,562 @@
+- id: '1635443891538'
+  name: Movie Time
+  entities:
+    light.living_room_tv_backlight:
+      min_color_temp_kelvin: 2000
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 500
+      effect_list:
+      - colorloop
+      supported_color_modes:
+      - color_temp
+      - xy
+      icon: mdi:television
+      friendly_name: Living Room TV Backlight
+      supported_features: 44
+      state: unavailable
+    light.living_room_ceiling_lights:
+      supported_color_modes:
+      - brightness
+      device_id: '9'
+      zone_id: '6'
+      icon: mdi:light-recessed
+      friendly_name: Living Room Ceiling Lights
+      supported_features: 32
+      state: 'off'
+    light.dining_room_chandelier:
+      supported_color_modes:
+      - brightness
+      device_id: '2'
+      zone_id: '1'
+      icon: mdi:chandelier
+      friendly_name: Dining Room Chandelier
+      supported_features: 32
+      state: 'off'
+    switch.powder_bathroom_vanity_lights:
+      device_id: '24'
+      zone_id: '17'
+      icon: mdi:vanity-light
+      friendly_name: Powder Bathroom Vanity Lights
+      state: 'off'
+    light.kitchen_island_pendants:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 10
+      device_id: '7'
+      zone_id: '4'
+      icon: mdi:ceiling-light
+      friendly_name: Kitchen Island Pendants
+      supported_features: 32
+      state: 'on'
+    light.kitchen_main_lights:
+      supported_color_modes:
+      - brightness
+      device_id: '5'
+      zone_id: '3'
+      icon: mdi:light-recessed
+      friendly_name: Kitchen Ceiling Lights
+      supported_features: 32
+      state: 'off'
+    light.kitchen_kitchen_under_cabinet_lights:
+      supported_color_modes:
+      - brightness
+      device_id: '34'
+      zone_id: '27'
+      icon: mdi:wall-sconce-flat
+      friendly_name: Kitchen Under Cabinet Lights
+      supported_features: 32
+      state: 'off'
+    light.alcove_ceiling_light:
+      supported_color_modes:
+      - brightness
+      device_id: '15'
+      zone_id: '11'
+      icon: mdi:light-recessed
+      friendly_name: Alcove Ceiling Light
+      supported_features: 32
+      state: 'off'
+    light.garage_entry_ceiling_light:
+      supported_color_modes:
+      - brightness
+      device_id: '4'
+      zone_id: '2'
+      icon: mdi:light-recessed
+      friendly_name: Garage Entry Ceiling Light
+      supported_features: 32
+      state: 'off'
+    switch.laundry_room_ceiling_light:
+      device_id: '11'
+      zone_id: '7'
+      icon: mdi:light-recessed
+      friendly_name: Laundry Room Ceiling Light
+      state: 'off'
+    light.living_room_floor_lamp:
+      supported_color_modes:
+      - color_temp
+      icon: mdi:floor-lamp
+      friendly_name: Living Room Floor Lamp
+      supported_features: 40
+      min_color_temp_kelvin: 2202
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 454
+      entity_id:
+      - light.living_room_floor_lamp_top
+      - light.living_room_floor_lamp_middle
+      - light.living_room_floor_lamp_bottom
+      state: 'off'
+    fan.air_filter:
+      preset_modes:
+      - Auto
+      direction: forward
+      oscillating: true
+      percentage: 10
+      percentage_step: 10
+      preset_mode:
+      angle_low: 156
+      angle_high: 201
+      icon: mdi:air-filter
+      friendly_name: Air Filter
+      supported_features: 15
+      state: 'on'
+  metadata: {}
+- id: '1635619294227'
+  name: Set The Mood
+  entities:
+    light.living_room_floor_lamp:
+      min_mireds: 153
+      max_mireds: 454
+      supported_color_modes:
+      - color_temp
+      color_mode: color_temp
+      brightness: 26
+      color_temp: 366
+      hs_color:
+      - 28.327
+      - 64.71
+      rgb_color:
+      - 255
+      - 167
+      - 89
+      xy_color:
+      - 0.524
+      - 0.387
+      entity_id:
+      - light.living_room_floor_lamp_bottom
+      - light.living_room_floor_lamp_middle
+      - light.living_room_floor_lamp_top
+      friendly_name: Living Room Floor lamp
+      icon: mdi:lightbulb-group
+      supported_features: 40
+      state: 'on'
+    light.living_room_tv_backlight:
+      min_mireds: 153
+      max_mireds: 500
+      effect_list:
+      - colorloop
+      supported_color_modes:
+      - color_temp
+      - hs
+      color_mode: color_temp
+      brightness: 102
+      color_temp: 371
+      hs_color:
+      - 28.406
+      - 65.883
+      rgb_color:
+      - 255
+      - 166
+      - 86
+      xy_color:
+      - 0.527
+      - 0.388
+      off_brightness:
+      friendly_name: TV Backlight
+      icon: mdi:television
+      supported_features: 63
+      state: 'on'
+    light.living_room_ceiling_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 22
+      device_id: '9'
+      zone_id: '6'
+      friendly_name: Ceiling Lights
+      icon: mdi:light-recessed
+      supported_features: 33
+      state: 'on'
+    light.dining_room_chandelier:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 5
+      device_id: '2'
+      zone_id: '1'
+      friendly_name: Chandelier
+      icon: mdi:chandelier
+      supported_features: 33
+      state: 'on'
+    light.kitchen_kitchen_under_cabinet_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 2
+      device_id: '34'
+      zone_id: '27'
+      friendly_name: Under Cabinet Lights
+      icon: mdi:wall-sconce-flat
+      supported_features: 33
+      state: 'on'
+    light.kitchen_island_pendants:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 5
+      device_id: '7'
+      zone_id: '4'
+      friendly_name: Island Pendants
+      icon: mdi:ceiling-light
+      supported_features: 33
+      state: 'on'
+    light.kitchen_main_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 17
+      device_id: '5'
+      zone_id: '3'
+      friendly_name: Ceiling Lights
+      icon: mdi:light-recessed
+      supported_features: 33
+      state: 'on'
+    light.alcove_ceiling_light:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 2
+      device_id: '15'
+      zone_id: '11'
+      friendly_name: Ceiling Light
+      icon: mdi:light-recessed
+      supported_features: 33
+      state: 'on'
+    light.garage_entry_ceiling_light:
+      supported_color_modes:
+      - brightness
+      device_id: '4'
+      zone_id: '2'
+      friendly_name: Ceiling Light
+      icon: mdi:light-recessed
+      supported_features: 33
+      state: 'off'
+    light.master_bathroom_shower_lights:
+      supported_color_modes:
+      - brightness
+      device_id: '43'
+      zone_id: '32'
+      friendly_name: Master Bathroom Shower Light
+      icon: mdi:light-recessed
+      supported_features: 33
+      state: 'off'
+    switch.master_closet_light:
+      device_id: '45'
+      zone_id: '34'
+      friendly_name: Closet Light
+      icon: mdi:light-recessed
+      state: 'on'
+    light.master_bedroom_main_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 20
+      device_id: '39'
+      zone_id: '28'
+      friendly_name: Ceiling Lights
+      icon: mdi:light-recessed
+      supported_features: 33
+      state: 'on'
+    light.master_bedroom_floor_lamp:
+      min_mireds: 153
+      max_mireds: 454
+      supported_color_modes:
+      - color_temp
+      color_mode: color_temp
+      brightness: 23
+      color_temp: 366
+      hs_color:
+      - 28.327
+      - 64.71
+      rgb_color:
+      - 255
+      - 167
+      - 89
+      xy_color:
+      - 0.524
+      - 0.387
+      off_brightness:
+      friendly_name: Floor Lamp
+      icon: mdi:floor-lamp-torchiere-variant
+      supported_features: 43
+      state: 'on'
+- id: '1637366978712'
+  name: Set the mood in master bedroom
+  entities:
+    light.master_bedroom_main_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 20
+      device_id: '39'
+      zone_id: '28'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Lights
+      supported_features: 33
+      state: 'on'
+    switch.master_closet_light:
+      device_id: '45'
+      zone_id: '34'
+      icon: mdi:light-recessed
+      friendly_name: Closet Light
+      state: 'off'
+    light.master_bathroom_vanity_lights:
+      supported_color_modes:
+      - brightness
+      device_id: '42'
+      zone_id: '31'
+      icon: mdi:vanity-light
+      friendly_name: Master Bathroom Vanity Lights
+      supported_features: 33
+      state: 'off'
+    light.master_bedroom_floor_lamp:
+      min_mireds: 153
+      max_mireds: 454
+      supported_color_modes:
+      - color_temp
+      color_mode: color_temp
+      brightness: 23
+      color_temp: 366
+      hs_color:
+      - 28.327
+      - 64.71
+      rgb_color:
+      - 255
+      - 167
+      - 89
+      xy_color:
+      - 0.524
+      - 0.387
+      off_brightness:
+      icon: mdi:floor-lamp-torchiere-variant
+      friendly_name: Floor Lamp
+      supported_features: 43
+      state: 'on'
+    switch.master_bedroom_fan_light:
+      device_id: '40'
+      zone_id: '29'
+      icon: mdi:ceiling-fan-light
+      friendly_name: Fan Light
+      state: 'off'
+    switch.master_toilet_light:
+      device_id: '47'
+      zone_id: '36'
+      icon: mdi:light-recessed
+      friendly_name: Toilet Room Light
+      state: 'off'
+- id: '1647711567139'
+  name: Living Area On
+  entities:
+    light.living_room_ceiling_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 255
+      device_id: '9'
+      zone_id: '6'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Lights
+      supported_features: 33
+      state: 'on'
+    light.alcove_ceiling_light:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 255
+      device_id: '15'
+      zone_id: '11'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Light
+      supported_features: 33
+      state: 'on'
+    light.garage_entry_ceiling_light:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 255
+      device_id: '4'
+      zone_id: '2'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Light
+      supported_features: 33
+      state: 'on'
+    light.kitchen_main_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 255
+      device_id: '5'
+      zone_id: '3'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Lights
+      supported_features: 33
+      state: 'on'
+    light.kitchen_island_pendants:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 255
+      device_id: '7'
+      zone_id: '4'
+      icon: mdi:ceiling-light
+      friendly_name: Island Pendants
+      supported_features: 33
+      state: 'on'
+    light.kitchen_kitchen_under_cabinet_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 255
+      device_id: '34'
+      zone_id: '27'
+      icon: mdi:wall-sconce-flat
+      friendly_name: Under Cabinet Lights
+      supported_features: 33
+      state: 'on'
+    light.living_room_tv_backlight:
+      min_mireds: 153
+      max_mireds: 500
+      effect_list:
+      - colorloop
+      supported_color_modes:
+      - color_temp
+      - hs
+      color_mode: color_temp
+      brightness: 254
+      color_temp: 371
+      hs_color:
+      - 28.406
+      - 65.883
+      rgb_color:
+      - 255
+      - 166
+      - 86
+      xy_color:
+      - 0.527
+      - 0.388
+      off_brightness:
+      icon: mdi:television
+      friendly_name: TV Backlight
+      supported_features: 63
+      state: 'on'
+    light.dining_room_chandelier:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 255
+      device_id: '2'
+      zone_id: '1'
+      icon: mdi:chandelier
+      friendly_name: Chandelier
+      supported_features: 33
+      state: 'on'
+    light.living_room_floor_lamp:
+      min_mireds: 153
+      max_mireds: 454
+      supported_color_modes:
+      - color_temp
+      color_mode: color_temp
+      brightness: 254
+      color_temp: 366
+      hs_color:
+      - 28.327
+      - 64.71
+      rgb_color:
+      - 255
+      - 167
+      - 89
+      xy_color:
+      - 0.524
+      - 0.387
+      entity_id:
+      - light.living_room_floor_lamp_bottom
+      - light.living_room_floor_lamp_middle
+      - light.living_room_floor_lamp_top
+      icon: mdi:lightbulb-group
+      friendly_name: Living Room Floor lamp
+      supported_features: 40
+      state: 'on'
+  icon: mdi:sofa
+- id: '1647964968856'
+  name: Loft Dim Lights
+  entities:
+    switch.stairs_entry_chandelier:
+      device_id: '19'
+      zone_id: '14'
+      icon: mdi:chandelier
+      friendly_name: Chandelier
+      state: 'off'
+    light.stairs_entry_ceiling_lights:
+      supported_color_modes:
+      - brightness
+      device_id: '18'
+      zone_id: '13'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Lights
+      supported_features: 33
+      state: 'off'
+    light.loft_ceiling_lights:
+      supported_color_modes:
+      - brightness
+      color_mode: brightness
+      brightness: 20
+      device_id: '20'
+      zone_id: '15'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Lights
+      supported_features: 33
+      state: 'on'
+    light.loft_floor_lamp:
+      min_mireds: 153
+      max_mireds: 454
+      supported_color_modes:
+      - color_temp
+      color_mode: color_temp
+      brightness: 26
+      color_temp: 366
+      hs_color:
+      - 28.327
+      - 64.71
+      rgb_color:
+      - 255
+      - 167
+      - 89
+      xy_color:
+      - 0.524
+      - 0.387
+      off_brightness:
+      icon: mdi:floor-lamp-torchiere-variant
+      friendly_name: Floor Lamp
+      supported_features: 43
+      state: 'on'
+    light.upstairs_hallway_ceiling_light:
+      supported_color_modes:
+      - brightness
+      device_id: '25'
+      zone_id: '18'
+      icon: mdi:light-recessed
+      friendly_name: Ceiling Light
+      supported_features: 33
+      state: 'off'
+  icon: mdi:lamps

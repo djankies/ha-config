@@ -1,0 +1,38 @@
+  # - name: 'Ryan leave for work time'
+  #   state: >-
+  #     {% set t = strptime(states('input_datetime.ryan_work_time'),'%H:%M:%S') %}
+  #     {% set tc = ((((t.hour + t.minute/60) - states('sensor.waze_travel_time_cvs_st_aug')|int / 60)-( now().hour + now().minute / 60 ))*60)|round(0)|int %}
+  #     {% set tcc = tc - 10 %}
+  #     {% if tc == (-1) %}
+  #       Leave now to arrive 1 minute late to work.
+  #     {% elif tc < 0 %}
+  #       Leave now to arrive {{tc|abs}} minutes late to work.
+  #     {% elif tc == 0 %}
+  #       Leave right now to arrive at work right on time.
+  #     {% elif tc == 1 %}
+  #       Leave now to arrive at work 1 minute early.
+  #     {% elif tc < 10 %}
+  #       Leave now to arrive at work {{tc}} minutes early.
+  #     {% elif tc == 10 %}
+  #       Leave right now to arrive at work 10 minutes early.
+  #     {% else %}
+  #       {% if tc < 60 %}
+  #         Leave for work in {{tcc}} minutes to arrive 10 minutes early.
+  #       {% elif tc < 120 %}
+  #         {% if (tcc % 60)|round(0) == 0 %}
+  #           Leave for work in 1 hour to arrive 10 minutes early.
+  #         {% elif (tcc % 60)|round(0) == 1 %}
+  #           Leave for work in 1 hour and 1 minute to arrive 10 minutes early.
+  #         {% else %}
+  #           Leave for work in 1 hour and {{(tcc % 60)|round(0)}} minutes to arrive 10 minutes early.
+  #         {% endif %}
+  #       {% else %}
+  #         {% if (tcc % 60)|round(0) == 0 %}
+  #           Leave for work in {{ tcc //60 }} hours to arrive 10 minutes early.
+  #         {% elif (tcc % 60)|round(0) == 1 %}
+  #           Leave for work in 1 hour and 1 minute to arrive 10 minutes early.
+  #         {% else %}
+  #           Leave for work in {{ tcc //60 }} hours and {{ (tcc % 60)|round(0)}} minutes to arrive 10 minutes early.
+  #         {% endif %}
+  #       {% endif %}
+  #     {% endif %}

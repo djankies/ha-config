@@ -1,0 +1,175 @@
+# include broken out configs
+light: !include lights.yaml
+
+sensor: !include sensors.yaml
+
+group: !include groups.yaml
+
+automation: !include automations.yaml
+
+script: !include scripts.yaml
+
+scene: !include scenes.yaml
+
+template: !include templates.yaml
+
+notify: !include notify.yaml
+
+# iOS Actions (long press home icon)
+ios:
+  actions:
+    - name: unlock_front_door
+      label: 
+        text: Unlock Front Door
+      icon:
+        icon: lock-open-variant
+    - name: open_garage
+      label:
+        text: Open Garage
+      icon:
+        icon: garage-open
+
+# Plant Sensor
+plant:
+  fiddle_leaf_fig:
+    sensors:
+      moisture: sensor.ble_moisture_soil_quality_meter
+      temperature: sensor.ble_temperature_soil_quality_meter
+      conductivity: sensor.ble_conductivity_soil_quality_meter
+      brightness: sensor.ble_illuminance_soil_quality_meter
+
+# logger
+logger:
+  default: warn
+  logs:
+    custom_components.sensor.authenticated: debug
+
+# Proximity Sensor
+
+# Front Door Deadbolt lock template    
+lock:
+  - platform: template
+    name: Deadbolt
+    unique_id: 15758a16-3b59-4802-b45f-b141e3fa439b
+    value_template: "{{ is_state('input_boolean.front_door_deadbolt', 'on') }}"
+    lock:
+      - service: input_boolean.turn_on
+        entity_id: input_boolean.front_door_deadbolt
+    unlock:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.front_door_deadbolt
+
+
+# Fan Templates
+fan:
+  - platform: template
+    fans:
+      living_room_fan_template:
+        friendly_name: "Living Room Fan"
+        value_template: "{{states('fan.living_room_fan')}}"
+        percentage_template: "{{state_attr('fan.living_room_fan_speed','percentage')}}"
+        turn_on:
+          service: fan.turn_on
+          entity_id: 
+            - fan.living_room_fan
+            - fan.living_room_fan_speed
+        turn_off:
+          service: fan.turn_off
+          entity_id: 
+            - fan.living_room_fan
+            - fan.living_room_fan_speed
+        set_percentage:
+          service: fan.set_percentage
+          data:
+            percentage: "{{percentage}}"
+          target:
+            entity_id: fan.living_room_fan_speed
+        direction_template: "{{state_attr('fan.living_room_fan_speed','direction',)}}"
+        set_direction:
+          service: fan.set_direction
+          target:
+            entity_id: fan.living_room_fan_speed
+          data:
+            direction: "{{direction}}"
+
+# Blinds template
+cover:
+  - platform: template
+    covers:
+      master_bedroom_blinds_template:
+        device_class: blind
+        position_template: "{{ state_attr('cover.master_bedroom_blinds','current_tilt_position') }}"
+        value_template: >-
+          {% if state_attr('cover.master_bedroom_blinds','current_tilt_position')|int == 100 %}
+            closed
+          {% else %}
+            open
+          {% endif %}
+        open_cover:
+          - condition: state
+            entity_id: cover.master_bedroom_blinds
+            state: 'closed'
+          - service: cover.set_cover_position
+            data:
+              position: 100
+            target:
+              entity_id: cover.master_bedroom_blinds
+        close_cover:
+          - condition: state
+            entity_id: cover.master_bedroom_blinds
+            state: 'closed'
+          - service: cover.set_cover_position
+            data:
+              position: 70
+            target:
+              entity_id: cover.master_bedroom_blinds
+        set_cover_position:
+          - service: cover.set_cover_tilt_position
+            entity_id: cover.master_bedroom_blinds
+            data:
+              position: "{{position}}"
+
+  - platform: template
+    covers:
+      garage_door:
+        device_class: garage
+        unique_id: 07b25ea8-c1cd-443c-b079-ece7ab255f71
+        friendly_name: "Garage Door"
+        value_template: "{{ states('binary_sensor.garage_door_status') == 'on'}}"
+        open_cover:
+          - condition: state
+            entity_id: binary_sensor.garage_door_status
+            state: "off"
+          - service: button.press
+            target:
+              entity_id: button.garage_door_opener_garage_door_opener
+
+        close_cover:
+          - condition: state
+            entity_id: binary_sensor.garage_door_status
+            state: "on"
+          - service: button.press
+            target:
+              entity_id: button.garage_door_opener_garage_door_opener
+        stop_cover:
+          - service: button.press
+            target:
+              entity_id: button.garage_door_opener_garage_door_opener
+# Configure a default setup of Home Assistant (frontend, api, etc)
+default_config:
+
+# Front end related stuff
+frontend:
+  themes: !include_dir_merge_named themes
+  extra_module_url:
+    - /hacsfiles/custom-sidebar/custom-sidebar.js
+    - /hacsfiles/lovelace-card-mod/card-mod.js
+    - /hacsfiles/custom-brand-icons/custom-brand-icons.js
+
+
+
+# Enable Browser Mod and settings
+# browser_mod:
+
+
+

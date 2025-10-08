@@ -1,0 +1,83 @@
+esphome:
+  name: "jumpscare-head-2"
+  friendly_name: "jumpscare-head-2"
+
+esp32:
+  board: esp32-s2-saola-1
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "vaOc6jqDc02HBUVSVSnisM/lTPuVdMkbjHp5N2fySok="
+
+ota:
+  password: !secret wifi_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Jumpscare-Head Fallback Hotspot"
+    password: !secret wifi_password
+
+captive_portal:
+
+switch:
+  - platform: gpio
+    pin: GPIO35
+    name: "Head"
+    id: solenoid
+    on_turn_on:
+      if:
+        condition:
+          - switch.is_on: local_timer
+        then:
+          - delay: 2s
+          - switch.turn_off: solenoid
+  - platform: template
+    name: "local Timer"
+    id: local_timer
+    optimistic: true
+
+
+binary_sensor:
+  - platform: gpio
+    pin: 
+      number: GPIO33
+      mode:
+        input: true
+        pullup: true
+    name: "toggle Switch"
+    id: toggle
+    on_press:
+      then:
+        - delay: 500ms   
+        - if:
+            condition:    
+              - binary_sensor.is_on: toggle
+            then:
+              - switch.turn_on: solenoid
+    on_release:
+      then:
+        - delay: 500ms   
+        - if:
+            condition:    
+              - binary_sensor.is_off: toggle
+            then:
+              - switch.turn_off: solenoid
+        
+
+
+status_led:
+  pin:
+    number: GPIO16
+    inverted: False
+    
+    

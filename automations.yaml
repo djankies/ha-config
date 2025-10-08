@@ -1,0 +1,3632 @@
+- id: '1633475336750'
+  alias: Master Bathroom Lights On
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.master_bathroom_motion_sensors
+    to: 'on'
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: time
+        after: 01:00:00
+        before: 07:00:00
+        weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+        - sat
+        - sun
+      sequence:
+      - service: light.turn_on
+        target:
+          entity_id:
+          - light.master_bathroom_vanity_lights
+          - light.master_bathroom_shower_lights
+        data:
+          brightness_pct: 14
+    - conditions:
+      - condition: time
+        before: 01:00:00
+        after: 07:00:00
+        weekday:
+        - sun
+        - sat
+        - fri
+        - thu
+        - wed
+        - tue
+        - mon
+      sequence:
+      - service: light.turn_on
+        target:
+          entity_id:
+          - light.master_bathroom_vanity_lights
+          - light.master_bathroom_shower_lights
+        data:
+          brightness_pct: 100
+    default: []
+  mode: single
+- id: '1633592391938'
+  alias: sync master bathroom lights
+  description: ''
+  use_blueprint:
+    path: adchevrier/synchronize-the-on-off-state-of-2-entities.yaml
+    input:
+      entity_1: light.master_bathroom_vanity_lights
+      entity_2: light.master_bathroom_shower_lights
+- id: '1633595894146'
+  alias: Master bedroom fan
+  description: ''
+  trigger:
+  - platform: time
+    at: 06:00:00
+    id: 'off'
+  - platform: time
+    at: '23:00:00'
+    id: 'on'
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - service: fan.turn_on
+        target:
+          entity_id: fan.master_bedroom_ceiling_fan
+        data:
+          percentage: 100
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - service: fan.turn_off
+        target:
+          entity_id: fan.master_bedroom_ceiling_fan
+    default: []
+  mode: single
+- id: '1633596007808'
+  alias: nightly turn off
+  description: ''
+  trigger:
+  - platform: time
+    at: input_datetime.nightly_turn_off_time
+  condition:
+  - condition: state
+    entity_id: input_boolean.guest_mode
+    state: 'off'
+  action:
+  - service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id:
+      - light.all_lights
+      - fan.living_room_fan_2
+  mode: single
+- id: '1633642523863'
+  alias: close garage when no motion is detected
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.garage_motion_sensors
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+    from: 'on'
+  condition:
+  - condition: device
+    device_id: 98a413827216655b8329ccb84d1a3cb3
+    domain: cover
+    entity_id: cover.garage_door_3
+    type: is_open
+  action:
+  - device_id: 98a413827216655b8329ccb84d1a3cb3
+    domain: cover
+    entity_id: cover.garage_door_3
+    type: close
+  mode: single
+- id: '1633646465547'
+  alias: Garage Lights
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.garage_motion_sensors
+    to: 'on'
+    id: 'on'
+  - platform: state
+    entity_id:
+    - binary_sensor.garage_motion_sensors
+    id: 'off'
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 7
+      seconds: 0
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - type: turn_on
+        device_id: 33164d196cf2a0dc7e927cb015bb9134
+        entity_id: light.garage_ceiling_lights
+        domain: light
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - type: turn_off
+        device_id: 33164d196cf2a0dc7e927cb015bb9134
+        entity_id: switch.garage_ceiling_lights
+        domain: switch
+    default: []
+  mode: single
+- id: '1633647464794'
+  alias: Exhaust fans
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: switch.master_toilet_exhaust_fan
+    id: master toilet
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+    from: 'off'
+  - platform: state
+    entity_id: switch.upstairs_bathroom_exhaust_fan
+    id: upstairs
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 1
+      minutes: 0
+      seconds: 0
+  - platform: state
+    entity_id: switch.powder_bathroom_exhaust_fan
+    id: powder bathroom
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: master toilet
+      sequence:
+      - service: fan.turn_off
+        data: {}
+        target:
+          entity_id: fan.master_toilet_exhaust_fan
+    - conditions:
+      - condition: trigger
+        id: upstairs
+      sequence:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.upstairs_bathroom_exhaust_fan
+        data: {}
+    - conditions:
+      - condition: trigger
+        id: powder bathroom
+      sequence:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.powder_bathroom_exhaust_fan
+        data: {}
+    default: []
+  mode: single
+- id: '1633735950148'
+  alias: Master shower fan
+  description: ''
+  trigger:
+  - type: humidity
+    platform: device
+    device_id: c0ab6fb0a11a5717b2c264cda2efd1a3
+    entity_id: sensor.master_bathroom_weather_sensor_humidity
+    domain: sensor
+    id: 'on'
+    above: 70
+  - type: humidity
+    platform: device
+    device_id: c0ab6fb0a11a5717b2c264cda2efd1a3
+    entity_id: sensor.master_bathroom_weather_sensor_humidity
+    domain: sensor
+    id: 'off'
+    below: 70
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - device_id: 48df1e014c34915368cc807e1f198086
+        domain: fan
+        entity_id: fan.master_shower_exhaust_fan
+        type: turn_on
+      - service: cover.set_cover_tilt_position
+        data:
+          tilt_position: 100
+        target:
+          entity_id: cover.master_bedroom_blinds
+      - service: cover.set_cover_tilt_position
+        data:
+          tilt_position: 100
+        target:
+          entity_id: cover.master_bedroom_blinds
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - device_id: 48df1e014c34915368cc807e1f198086
+        domain: fan
+        entity_id: fan.master_shower_exhaust_fan
+        type: turn_off
+    default: []
+  mode: single
+- id: '1633800974529'
+  alias: Dryer Cycle notification
+  description: ''
+  trigger:
+  - type: turned_on
+    platform: device
+    device_id: 01707488c819476f9ff5691f5f699c1f
+    entity_id: binary_sensor.dryer_dry_completed
+    domain: binary_sensor
+  condition: []
+  action:
+  - service: tts.cloud_say
+    data:
+      message: The dryer has finished a cycle.
+      entity_id: media_player.hs8s
+  - service: notify.residents
+    data:
+      message: The dryer has finished a cycle.
+      title: Dryer
+      data:
+        url: /lovelace/laundry-room
+        tag: dryer-finished
+        push:
+          sound: OnOffPasscodeUnlock_Haptic.caf
+  - service: input_boolean.turn_on
+    data: {}
+    target:
+      entity_id: input_boolean.dryer_ready
+  mode: single
+- id: '1633801782741'
+  alias: Washer Cycle Notification
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.washer_wash_completed
+    from: 'off'
+    to: 'on'
+  condition: []
+  action:
+  - service: notify.residents
+    data:
+      message: The washer has finished a cycle.
+      title: Washer
+      data:
+        url: /lovelace/laundry-room
+        tag: washer-finished
+        push:
+          sound: OnOffPasscodeUnlock_Haptic.caf
+  - service: tts.cloud_say
+    data:
+      message: The washer has just finished a cycle.
+      entity_id: media_player.hs8s
+  - service: input_boolean.turn_on
+    data: {}
+    target:
+      entity_id: input_boolean.washer_ready
+  mode: single
+- id: '1633869351801'
+  alias: Master Toilet Lights
+  description: ''
+  trigger:
+  - type: occupied
+    platform: device
+    device_id: 02fc2de32c3acada4261577731948751
+    entity_id: binary_sensor.hue_motion_sensor_6_occupancy
+    domain: binary_sensor
+    id: 'on'
+  - type: not_occupied
+    platform: device
+    device_id: 02fc2de32c3acada4261577731948751
+    entity_id: binary_sensor.hue_motion_sensor_6_occupancy
+    domain: binary_sensor
+    id: 'off'
+    for:
+      hours: 0
+      minutes: 4
+      seconds: 0
+      milliseconds: 0
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - type: turn_on
+        device_id: 36e29887eeb30ac09ff0a1a51d024b8d
+        entity_id: switch.master_toilet_light
+        domain: switch
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - type: turn_off
+        device_id: 36e29887eeb30ac09ff0a1a51d024b8d
+        entity_id: light.master_toilet_light
+        domain: light
+    default: []
+  mode: single
+- id: '1633897314239'
+  alias: Stair Closet
+  description: ''
+  trigger:
+  - type: opened
+    platform: device
+    device_id: 02ac8e748876e072c6ccfc7e3f644092
+    entity_id: binary_sensor.stair_closet_door_contact_sensor_status
+    domain: binary_sensor
+    id: open
+  - type: not_opened
+    platform: device
+    device_id: 02ac8e748876e072c6ccfc7e3f644092
+    entity_id: binary_sensor.stair_closet_door_contact_sensor_status
+    domain: binary_sensor
+    id: closed
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: open
+      sequence:
+      - type: turn_on
+        device_id: 31401e47dcd8b962fcd3b49339b4d0a5
+        entity_id: light.stair_closet_ceiling_light
+        domain: light
+      - service: input_boolean.turn_off
+        data: {}
+        target:
+          entity_id: input_boolean.stair_closet_door_tutorial
+    - conditions:
+      - condition: trigger
+        id: closed
+      sequence:
+      - type: turn_off
+        device_id: 31401e47dcd8b962fcd3b49339b4d0a5
+        entity_id: light.stair_closet_ceiling_light
+        domain: light
+    default: []
+  mode: single
+- id: '1633903764779'
+  alias: Hue Buttons
+  description: ''
+  trigger:
+  - device_id: 5e1621ff3201981850b9500b2524a386
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: turn_on
+  - device_id: cd96ef6ff20f6c015aae367ba8bef9a0
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: turn_on
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'off'
+      sequence:
+      - service: homeassistant.turn_off
+        data: {}
+        target:
+          entity_id: light.all_lights
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'on'
+      sequence:
+      - service: light.turn_off
+        data: {}
+        target:
+          entity_id:
+          - light.laundry_room_ceiling_light
+          - light.powder_bathroom_vanity_lights
+          - light.patio_fan
+          - light.patio_string_lights
+          - light.master_bathroom_vanity_lights
+          - light.master_bathroom_shower_lights
+          - light.master_bedroom_floor_lamp
+          - light.master_bedroom_main_lights
+          - light.living_room_tv_backlight
+          - light.living_room_ceiling_lights
+          - light.living_room_floor_lamp
+    default: []
+  - choose:
+    - conditions:
+      - condition: state
+        state: tomorrow
+        entity_id: sensor.trash_collection
+      - condition: state
+        entity_id: input_boolean.garbage_taken_out
+        state: 'off'
+      - condition: or
+        conditions:
+        - condition: time
+          before: 00:00:00
+          after: '22:00:00'
+          weekday:
+          - tue
+        - condition: time
+          before: 03:00:00
+          weekday:
+          - wed
+      sequence:
+      - service: tts.cloud_say
+        data:
+          entity_id: media_player.master_bedroom_homepod
+          message: Don’t forget to take the trash can out before going to sleep.
+    - conditions:
+      - condition: state
+        entity_id: sensor.recycle_collection
+        state: tomorrow
+      - condition: state
+        entity_id: input_boolean.recycles_taken_out
+        state: 'off'
+      - condition: or
+        conditions:
+        - condition: time
+          before: 00:00:00
+          weekday:
+          - sun
+          after: '21:00:00'
+        - condition: time
+          before: 03:00:00
+          weekday:
+          - mon
+      sequence:
+      - service: tts.cloud_say
+        data:
+          entity_id: media_player.master_bedroom_homepod
+          message: Don’t forget to take out the recycle bin before going to sleep.
+    default: []
+  mode: single
+- id: '1633962233004'
+  alias: Synchronize Upstairs bathroom
+  description: ''
+  use_blueprint:
+    path: adchevrier/synchronize-the-on-off-state-of-2-entities.yaml
+    input:
+      entity_1: switch.upstairs_bathroom_shower_light
+      entity_2: switch.upstairs_bathroom_exhaust_fan_light
+- id: '1634012152993'
+  alias: Master Closet Lights
+  description: ''
+  trigger:
+  - type: occupied
+    platform: device
+    device_id: 76bb56cfb0a7e53a09afa5ced8b675b4
+    entity_id: binary_sensor.master_closet_occupancy
+    domain: binary_sensor
+    id: 'on'
+  - type: not_occupied
+    platform: device
+    device_id: 76bb56cfb0a7e53a09afa5ced8b675b4
+    entity_id: binary_sensor.master_closet_occupancy
+    domain: binary_sensor
+    id: 'off'
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+      milliseconds: 0
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - type: turn_on
+        device_id: d070761ddbdf1edc1acdf2172132ab17
+        entity_id: light.master_closet_light
+        domain: light
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - type: turn_off
+        device_id: d070761ddbdf1edc1acdf2172132ab17
+        entity_id: switch.master_closet_light
+        domain: switch
+    default: []
+  mode: single
+- id: '1634183688113'
+  alias: In Bed (bed time)
+  description: ''
+  trigger:
+  - platform: state
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 15
+    entity_id: sensor.bed_occupants_count
+    from: '0'
+  condition:
+  - condition: time
+    after: '21:00:00'
+    before: 02:00:00
+    weekday:
+    - mon
+    - wed
+    - tue
+    - thu
+    - fri
+    - sat
+    - sun
+  - condition: state
+    entity_id: timer.lights_out
+    state: idle
+  action:
+  - service: fan.turn_on
+    data:
+      percentage: 100
+    target:
+      area_id: master_bedroom
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'on'
+      sequence:
+      - service: light.turn_on
+        data:
+          brightness_pct: 9
+        target:
+          device_id:
+          - d0598ddc8613fe2a5d1cee950d0e2dbb
+          - 6685f9ee09c7309f74499f1b51555507
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'off'
+      sequence:
+      - service: light.turn_off
+        data: {}
+        target:
+          area_id:
+          - alcove
+          - dining_room
+          - front_porch
+          - garage
+          - garage_entry
+          - gym
+          - daniels_bedroom
+          - kitchen
+          - laundry_room
+          - living_room
+          - loft
+    default: []
+  - service: notify.residents
+    data:
+      message: clear_notification
+      data:
+        tag: in-bed
+  mode: single
+- id: '1634216305958'
+  alias: Somebody gets out of bed (morning)
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: input_boolean.ryan_bed_status
+    from: 'on'
+    id: ryan
+    to: 'off'
+  - platform: state
+    entity_id: input_boolean.daniel_bed_status
+    id: daniel
+    from: 'on'
+    to: 'off'
+  - platform: time
+    at: 06:00:00
+    id: reset
+  condition:
+  - condition: time
+    after: 06:00:00
+    before: '14:00:00'
+  action:
+  - wait_for_trigger:
+    - type: occupied
+      platform: device
+      device_id: abe5453fe1e14f76fcb3567313e54b67
+      entity_id: binary_sensor.hue_motion_sensor_1_occupancy
+      domain: binary_sensor
+    continue_on_timeout: true
+    timeout: 00:30:00
+  - choose:
+    - conditions: []
+      sequence:
+      - condition: state
+        entity_id: input_boolean.daniels_morning_brief_read
+        state: 'off'
+      - service: tts.cloud_say
+        data:
+          entity_id: media_player.hs8s
+          message: "{{ 'Good morning Daniel. Today is '}} {{-(as_timestamp(now()))|timestamp_custom('%A,
+            %B %d')-}}.   \n{{ 'You should wear '}}{{ states('sensor.what_to_wear_today')
+            }}.\n{% if is_state('sensor.need_an_umbrella_today','true') == true %}
+            {% raw %} You will need an umbrella today! {% endraw %} {% endif %}\n{%
+            if is_state('input_boolean.washer_ready', 'on') == true and is_state('input_boolean.dryer_ready','on')
+            == true %} also don't forget there are still clothes in the washer and
+            dryer. {% elif is_state('input_boolean.washer_ready','on')  == true %}
+            also don't forget there are still clothes that need to be moved to the
+            dryer. {% elif is_state('input_boolean.dryer_ready','on') == true %} also
+            don't forget there are still clothes ready to be folded in the dryer.
+            {% endif %}"
+      - service: input_boolean.turn_on
+        data: {}
+        target:
+          entity_id: input_boolean.daniels_morning_brief_read
+      - service: remote.send_command
+        data:
+          command: wakeup
+        target:
+          entity_id: remote.living_room_apple_tv
+      - service: media_player.select_source
+        data:
+          source: Weather Office
+        target:
+          entity_id: media_player.living_room_apple_tv
+      - service: remote.send_command
+        data:
+          command: left
+        target:
+          entity_id: remote.living_room_apple_tv
+    - conditions:
+      - condition: trigger
+        id: reset
+      sequence:
+      - service: input_boolean.turn_off
+        data: {}
+        target:
+          entity_id:
+          - input_boolean.daniels_morning_brief_read
+    default: []
+  - condition: not
+    conditions:
+    - condition: trigger
+      id: reset
+  - service: light.turn_on
+    target:
+      area_id:
+      - dining_room
+      - kitchen
+      - alcove
+      - garage_entry
+      - living_room
+    data:
+      brightness_pct: 100
+  - service: remote.send_command
+    data:
+      command: wakeup
+    target:
+      entity_id: remote.living_room_apple_tv
+  - service: media_player.select_source
+    data:
+      source: Weather Office
+    target:
+      entity_id: media_player.living_room_apple_tv
+  mode: queued
+  max: 3
+- id: '1634226139039'
+  alias: When the upstairs Linen Closet is Opened/Closed
+  description: ''
+  trigger:
+  - type: opened
+    platform: device
+    device_id: 99e900acd0bdafeedf39768ce129efc2
+    entity_id: binary_sensor.upstairs_hallway_linen_closet_door_contact_sensor_status
+    domain: binary_sensor
+    id: open
+  - type: not_opened
+    platform: device
+    device_id: 99e900acd0bdafeedf39768ce129efc2
+    entity_id: binary_sensor.upstairs_hallway_linen_closet_door_contact_sensor_status
+    domain: binary_sensor
+    id: closed
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.upstairs_hallway_light
+        state: 'on'
+      sequence:
+      - choose:
+        - conditions:
+          - condition: trigger
+            id: open
+          sequence:
+          - type: turn_on
+            device_id: b6142e568faad487e7296f1a3d32f83a
+            entity_id: light.upstairs_hallway_ceiling_light
+            domain: light
+        - conditions:
+          - condition: trigger
+            id: closed
+          sequence:
+          - type: turn_off
+            device_id: b6142e568faad487e7296f1a3d32f83a
+            entity_id: light.upstairs_hallway_ceiling_light
+            domain: light
+        default: []
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'off'
+      sequence:
+      - choose:
+        - conditions:
+          - condition: trigger
+            id: open
+          sequence:
+          - type: turn_on
+            device_id: b6142e568faad487e7296f1a3d32f83a
+            entity_id: light.upstairs_hallway_ceiling_light
+            domain: light
+            brightness_pct: 100
+        - conditions:
+          - condition: trigger
+            id: closed
+          sequence:
+          - type: turn_off
+            device_id: b6142e568faad487e7296f1a3d32f83a
+            entity_id: light.upstairs_hallway_ceiling_light
+            domain: light
+        default: []
+    default: []
+  mode: single
+- id: '1634248353385'
+  alias: Somebody leaves
+  description: ''
+  trigger:
+  - platform: zone
+    entity_id: person.daniel
+    zone: zone.home
+    event: leave
+    id: leave_daniel
+  condition: []
+  action: []
+  mode: single
+- id: '1634391560587'
+  alias: Master Bathroom Lights off
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.master_bathroom_motion_sensors
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  condition:
+  - condition: state
+    entity_id: binary_sensor.master_bathroom_shower_motion_sensor_motion
+    state: 'off'
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+  action:
+  - type: turn_off
+    device_id: 8557cc8b923084aae3d194aa277b6bb5
+    entity_id: light.master_bathroom_vanity_lights
+    domain: light
+  mode: single
+- id: '1634510170509'
+  alias: Wake Up Lights
+  description: ''
+  trigger:
+  - platform: time
+    at: 07:45:00
+  condition:
+  - condition: state
+    entity_id: group.residents
+    state: home
+  action:
+  - type: turn_on
+    device_id: d0598ddc8613fe2a5d1cee950d0e2dbb
+    entity_id: light.master_bedroom_main_lights
+    domain: light
+    brightness_pct: 1
+  - repeat:
+      count: '100'
+      sequence:
+      - service: light.turn_on
+        target:
+          entity_id: light.master_bedroom_main_lights
+        data:
+          brightness_step_pct: 1
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 18
+          milliseconds: 0
+  mode: single
+- id: '1634564052361'
+  alias: When Nobody is Home
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: group.residents
+    to: not_home
+  condition: []
+  action:
+  - service: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.armed
+    data: {}
+  - service: light.turn_off
+    data: {}
+    target:
+      entity_id: light.all_lights
+  - service: automation.turn_off
+    target:
+      entity_id:
+      - automation.turn_off_master_bedroom_fan_at_6_am
+      - automation.new_automation_6
+    data: {}
+  mode: single
+- id: '1634568891543'
+  alias: Upstairs Toilet Lights
+  description: ''
+  trigger:
+  - type: motion
+    platform: device
+    device_id: 59bd0d2a2870595122272805a0a7a083
+    entity_id: binary_sensor.aquara_motion_sensor_2_motion
+    domain: binary_sensor
+    id: 'on'
+  - type: no_motion
+    platform: device
+    device_id: 59bd0d2a2870595122272805a0a7a083
+    entity_id: binary_sensor.aquara_motion_sensor_2_motion
+    domain: binary_sensor
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+      milliseconds: 0
+    id: 'off'
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - type: turn_on
+        device_id: fc3cbb48c65864a35dc24a967009e5e5
+        entity_id: switch.upstairs_bathroom_exhaust_fan_light
+        domain: switch
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - type: turn_off
+        device_id: fc3cbb48c65864a35dc24a967009e5e5
+        entity_id: switch.upstairs_bathroom_exhaust_fan_light
+        domain: switch
+    default: []
+  mode: single
+- id: '1634652160162'
+  alias: A/C leak Notification
+  description: ''
+  trigger:
+  - type: moist
+    platform: device
+    device_id: 88b31eebadc9e38b91366f71227e1dde
+    entity_id: binary_sensor.a_c_water_leak_sensor_status
+    domain: binary_sensor
+  condition: []
+  action:
+  - service: notify.residents
+    data:
+      message: The A/C Water sensor has detected a leak.
+      title: A/C Leaking
+      data:
+        url: /lovelace-admin
+        push:
+          sound:
+            name: 3rd_party_critical.caf
+            critical: 1
+            volume: 1
+  mode: single
+- id: '1634684774970'
+  alias: In Bed (sleep time)
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 15
+    from: '0'
+  condition:
+  - condition: time
+    after: 02:00:00
+    before: 06:00:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+    - sun
+  action:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'on'
+      sequence:
+      - service: light.turn_off
+        data: {}
+        target:
+          area_id:
+          - master_bedroom
+          - master_bathroom
+          - living_room
+          - laundry_room
+          - kitchen
+          - garage_entry
+          - garage
+          - front_porch
+          - dining_room
+          - alcove
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'off'
+      sequence:
+      - service: light.turn_off
+        data: {}
+        target:
+          entity_id: light.all_lights
+    default: []
+  mode: single
+- id: '1634684945187'
+  alias: Somebody gets out of bed (sleep time)
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '2'
+    to: '1'
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '1'
+    to: '0'
+  condition:
+  - condition: time
+    after: 01:00:00
+    before: 06:00:00
+  action:
+  - service: light.turn_on
+    target:
+      entity_id:
+      - light.master_bedroom_main_lights
+      - light.master_bedroom_floor_lamp
+    data:
+      brightness_pct: 7
+  - wait_for_trigger:
+    - type: occupied
+      platform: device
+      device_id: abe5453fe1e14f76fcb3567313e54b67
+      entity_id: binary_sensor.hue_motion_sensor_1_occupancy
+      domain: binary_sensor
+    timeout: 00:05:00
+    continue_on_timeout: false
+  - condition: state
+    entity_id: light.living_room_lights
+    state: 'off'
+  - service: light.turn_on
+    data:
+      brightness_pct: 9
+    target:
+      area_id:
+      - living_room
+      - kitchen
+      - alcove
+      - garage_entry
+      - dining_room
+  mode: single
+- id: '1634699538119'
+  alias: Someone Gets in Bed
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '0'
+    to: '1'
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '1'
+    to: '2'
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '0'
+    to: '1'
+  condition: []
+  action: []
+  mode: single
+- id: '1634704388662'
+  alias: Somebody gets out of bed (any time)
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '2'
+    to: '1'
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '1'
+    to: '2'
+  condition: []
+  action: []
+  mode: single
+- id: '1634748032170'
+  alias: Tag Unlock Front Door is scanned
+  description: ''
+  trigger:
+  - platform: tag
+    tag_id: b04cd248-6722-4e6e-aba1-b132d4adce48
+  - platform: event
+    event_type: open_front_door
+  condition: []
+  action:
+  - service: lock.unlock
+    target:
+      entity_id: lock.deadbolt
+  mode: single
+- id: '1634748232352'
+  alias: Tag Open Garage is scanned
+  description: ''
+  trigger:
+  - platform: tag
+    tag_id: 5cffa39d-be84-4d33-a5bd-b15eedd5b4e8
+  - platform: event
+    event_type: open_garage
+  condition: []
+  action:
+  - service: cover.open_cover
+    target:
+      entity_id: cover.garage_door_3
+  mode: single
+- id: '1634748540183'
+  alias: Tag Close Garage is scanned
+  description: ''
+  trigger:
+  - platform: tag
+    tag_id: 36dbd202-dbaf-43a6-ab14-635edd3157b6
+  - platform: event
+    event_type: close_garage
+  condition: []
+  action:
+  - service: cover.close_cover
+    target:
+      entity_id: cover.garage_door_3
+  mode: single
+- id: '1634748988489'
+  alias: Kitchen lights
+  description: ''
+  trigger:
+  - type: not_occupied
+    platform: device
+    device_id: bc044ed946a2cc9c8fc0cbbc1bc4af92
+    entity_id: binary_sensor.aquara_motion_sensor_6_occupancy
+    domain: binary_sensor
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+      milliseconds: 0
+    id: 'off'
+  - type: motion
+    platform: device
+    device_id: bc044ed946a2cc9c8fc0cbbc1bc4af92
+    entity_id: binary_sensor.aquara_motion_sensor_6_motion
+    domain: binary_sensor
+    id: 'on'
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      - condition: time
+        after: 01:00:00
+        before: 06:00:00
+      - condition: device
+        type: is_off
+        device_id: 6494e1815c1d84fe4d50013fb8ce26ff
+        entity_id: light.kitchen_main_lights
+        domain: light
+      - condition: device
+        type: is_off
+        device_id: fa800b7b0393098572667561a2355c2e
+        entity_id: light.kitchen_kitchen_under_cabinet_lights
+        domain: light
+      - condition: device
+        type: is_off
+        device_id: c0a7aaac9b961a3f8ed0b467e64de544
+        entity_id: light.kitchen_island_pendants
+        domain: light
+      sequence:
+      - type: turn_on
+        device_id: 6494e1815c1d84fe4d50013fb8ce26ff
+        entity_id: light.kitchen_main_lights
+        domain: light
+        brightness_pct: 10
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - service: light.turn_off
+        target:
+          area_id: kitchen
+    default: []
+  mode: single
+- id: '1634760756024'
+  alias: Living Room not Occupied
+  description: ''
+  trigger:
+  - type: not_occupied
+    platform: device
+    device_id: abe5453fe1e14f76fcb3567313e54b67
+    entity_id: binary_sensor.hue_motion_sensor_1_occupancy
+    domain: binary_sensor
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+      milliseconds: 0
+  condition: []
+  action:
+  - service: light.turn_off
+    target:
+      area_id:
+      - dining_room
+      - living_room
+  mode: single
+- id: '1634782555447'
+  alias: Daily Blinds Automation
+  description: ''
+  trigger:
+  - platform: state
+    id: Open
+    entity_id: sensor.bed_occupants_count
+    to: '0'
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+  - platform: sun
+    event: sunset
+    id: Close
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: Open
+      - condition: time
+        before: '14:00:00'
+        after: 07:00:00
+        weekday:
+        - sun
+        - sat
+        - fri
+        - thu
+        - wed
+        - tue
+        - mon
+      sequence:
+      - service: cover.set_cover_tilt_position
+        data:
+          tilt_position: 66
+        target:
+          entity_id: cover.master_bedroom_blinds
+    - conditions:
+      - condition: trigger
+        id: Close
+      sequence:
+      - service: cover.set_cover_tilt_position
+        data:
+          tilt_position: 100
+        target:
+          entity_id: cover.master_bedroom_blinds
+    default: []
+  mode: single
+- id: '1634842889610'
+  alias: Blinds (Lawn Service)
+  description: ''
+  trigger:
+  - platform: time
+    at: '12:00:00'
+    id: close
+  - platform: time
+    at: '15:00:00'
+    id: open
+  condition:
+  - condition: time
+    weekday:
+    - thu
+    before: 00:00:00
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: close
+      sequence:
+      - service: cover.set_cover_tilt_position
+        data:
+          tilt_position: 100
+        target:
+          entity_id: cover.master_bedroom_blinds
+    - conditions:
+      - condition: trigger
+        id: open
+      sequence:
+      - service: cover.set_cover_tilt_position
+        data:
+          tilt_position: 66
+        target:
+          entity_id: cover.master_bedroom_blinds
+    default: []
+  mode: single
+- id: '1635528536632'
+  alias: Soil Moisture Notification
+  description: ''
+  trigger:
+  - platform: time
+    at: 09:00:00
+  condition:
+  - type: is_humidity
+    condition: device
+    device_id: 2436b954b86075c67b986beff4c69444
+    entity_id: sensor.ble_moisture_soil_quality_meter
+    domain: sensor
+    below: 16
+  action:
+  - service: notify.residents
+    data:
+      message: The soil moisture is below 15%
+      title: Water the Fig Tree
+      data:
+        tag: below-15
+        push:
+          sound: OnOffPasscodeUnlock_Haptic.caf
+  mode: single
+- id: '1635601313999'
+  alias: SFX Motion Trigger
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.aquara_motion_sensor_6_motion
+    from: 'off'
+    to: 'on'
+  - platform: state
+    entity_id:
+    - input_button.start_halloween_effects
+    id: manual
+  - device_id: a1256fc5a35a013ae8efc03e672ad58d
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: remote_button_short_press
+    id: button
+  condition:
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: input_select.sfx_trigger
+      state: Motion
+    - condition: trigger
+      id: manual
+    - condition: trigger
+      id: button
+  action:
+  - if:
+    - condition: state
+      entity_id: input_boolean.sound_effect
+      state: 'on'
+    then:
+    - service: script.sound_effect_1
+      data: {}
+  - service: script.turn_on
+    data: {}
+    target:
+      entity_id: script.lights_off_effect
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: '{{ states(''input_number.global_sfx_delay'') | float }}'
+      milliseconds: 0
+  - parallel:
+    - if:
+      - condition: state
+        entity_id: input_boolean.fog_effect
+        state: 'on'
+      then:
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: '{{ states(''input_number.fog_delay'') }}'
+          milliseconds: 0
+      - service: script.turn_on
+        data: {}
+        target:
+          entity_id:
+          - script.halloween_fog
+          - script.halloween_fog
+    - if:
+      - condition: state
+        entity_id: input_boolean.strobe_effect
+        state: 'on'
+      then:
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: '{{ states(''input_number.strobe_effect_delay'') | float }}'
+          milliseconds: 0
+      - service: script.turn_on
+        data: {}
+        target:
+          entity_id: script.halloween_strobe
+    - if:
+      - condition: state
+        entity_id: input_boolean.sound_effect
+        state: 'on'
+      then:
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: '{{ states(''input_number.sound_effect_delay'') | float }}'
+          milliseconds: 0
+      - service: script.turn_on
+        data: {}
+        target:
+          entity_id: script.sound_effect
+    - if:
+      - condition: state
+        entity_id: input_boolean.fog_strobe_effect
+        state: 'on'
+      then:
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: '{{ states(''input_number.strobe_effect_delay'') | float }}'
+          milliseconds: 0
+      - service: script.turn_on
+        data: {}
+        target:
+          entity_id: script.strobe_effect_duplicate
+    - if:
+      - condition: state
+        entity_id: input_boolean.light_flicker_effect
+        state: 'on'
+      then:
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: '{{ states(''input_number.flicker_delay'') | float }}'
+          milliseconds: 0
+      - service: script.turn_on
+        data: {}
+        target:
+          entity_id: script.flicker_all_lights
+    - if:
+      - condition: state
+        entity_id: input_boolean.pop_up_head_fx
+        state: 'on'
+      then:
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: '{{ states(''input_number.pop_up_head_delay'') }}'
+          milliseconds: 0
+      - service: script.pop_up_head_fx
+        data: {}
+    - if:
+      - condition: state
+        entity_id: input_boolean.ghost_on_off
+        state: 'on'
+      then:
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: '{{states(''input_number.ghost_delay'')}}'
+      - service: script.ghost
+        data: {}
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: '{{ states(''input_number.lights_on_delay'') }}'
+      milliseconds: 0
+  - service: script.turn_on
+    data: {}
+    target:
+      entity_id: script.lights_out_effect
+  mode: single
+- id: '1636127408785'
+  alias: Turn off stair closet light after 1 hour
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: light.stair_closet_ceiling_light
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 1
+      minutes: 0
+      seconds: 0
+      milliseconds: 0
+  condition: []
+  action:
+  - type: turn_off
+    device_id: 31401e47dcd8b962fcd3b49339b4d0a5
+    entity_id: light.stair_closet_ceiling_light
+    domain: light
+  mode: single
+- id: '1636127579285'
+  alias: Turn off upstairs hallway light after 1 hour
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: light.upstairs_hallway_ceiling_light
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 1
+      minutes: 0
+      seconds: 0
+      milliseconds: 0
+  condition: []
+  action:
+  - type: turn_off
+    device_id: b6142e568faad487e7296f1a3d32f83a
+    entity_id: light.upstairs_hallway_ceiling_light
+    domain: light
+  mode: single
+- id: '1636771362242'
+  alias: Downstairs vacuum started cleaning
+  description: ''
+  trigger:
+  - platform: state
+    to: cleaning
+    entity_id: vacuum.downstairs
+    id: cleaning
+  - platform: state
+    entity_id: vacuum.downstairs
+    to: docked
+    id: docked
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: cleaning
+      sequence:
+      - service: notify.residents
+        data:
+          message: The downstairs vacuum has started cleaning. long press this notification
+            to send it home
+          title: Downstairs Vacuum
+          data:
+            url: /lovelace/vacuums
+            tag: downstairs-cleaning
+            actions:
+            - action: SEND_HOME
+              title: Send Home
+            push:
+              sound: OnOffPasscodeUnlock_Haptic.caf
+      - wait_for_trigger:
+        - platform: event
+          event_type: mobile_app_notification_action
+          event_data:
+            action: SEND_HOME
+          id: send_home
+        continue_on_timeout: false
+      - service: vacuum.return_to_base
+        data: {}
+        target:
+          entity_id: vacuum.downstairs
+    - conditions:
+      - condition: trigger
+        id: docked
+      sequence:
+      - service: notify.residents
+        data:
+          message: clear_notification
+          data:
+            tag: downstairs-cleaning
+    default: []
+  mode: restart
+- id: '1636929514994'
+  alias: Recycles Collected Notification
+  description: ''
+  trigger:
+  - type: vibration
+    platform: device
+    device_id: dca0f31d78e1c70ea2684ab0f2c39554
+    entity_id: binary_sensor.recycle_bin_vibration_sensor_status
+    domain: binary_sensor
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: time
+        after: 04:00:00
+        before: '17:00:00'
+        weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+        - sat
+        - sun
+      - condition: state
+        entity_id: sensor.recycle_collection
+        state: today
+      - condition: state
+        entity_id: timer.recycles_collected
+        state: idle
+      sequence:
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.recycles_taken_out
+        data: {}
+      - service: notify.residents
+        data:
+          title: Recycling collected
+          message: The recycling was just collected. Bring in the recycle bin.
+          data:
+            tag: recycles
+            push:
+              sound: OnOffPasscodeUnlock_Haptic.caf
+      - service: timer.start
+        data: {}
+        target:
+          entity_id: timer.recycles_collected
+    - conditions:
+      - condition: state
+        entity_id: sensor.recycle_collection
+        state: tomorrow
+      - condition: time
+        after: '12:00:00'
+        before: 02:00:00
+      sequence:
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.recycles_taken_out
+        data: {}
+    default: []
+  mode: single
+- id: '1636931024591'
+  alias: Take out recycles notification
+  description: ''
+  trigger:
+  - platform: time
+    at: '20:00:00'
+  - platform: time
+    at: '21:00:00'
+  - platform: time
+    at: '22:00:00'
+  - platform: time
+    at: '23:00:00'
+  - platform: time
+    at: 00:00:00
+  condition:
+  - condition: state
+    entity_id: input_boolean.recycles_taken_out
+    state: 'off'
+  - condition: state
+    entity_id: sensor.recycle_collection
+    state: tomorrow
+  action:
+  - service: notify.residents
+    data:
+      title: Take out the recycle bin
+      message: Tomorrow is recycle day.
+      data:
+        tag: recycles
+        actions:
+        - action: RECYCLES_TAKEN_OUT
+          title: Mark as done.
+          icon: sfsymbols:checkmark
+        push:
+          sound: OnOffPasscodeUnlock_Haptic.caf
+  - wait_for_trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: RECYCLES_TAKEN_OUT
+  - service: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.recycles_taken_out
+    data: {}
+  - service: notify.residents
+    data:
+      message: clear_notification
+      data:
+        tag: recycles
+  mode: restart
+- id: '1637035053498'
+  alias: Garbage Collected Notification
+  description: ''
+  trigger:
+  - type: vibration
+    platform: device
+    device_id: 852235ee0df60fb01c21e133d5c8e22d
+    entity_id: binary_sensor.lumi_lumi_vibration_aq1_ias_zone
+    domain: binary_sensor
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: time
+        after: 04:00:00
+        before: '17:00:00'
+        weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+        - sat
+        - sun
+      - condition: state
+        state: today
+        entity_id: sensor.trash_collection
+      - condition: state
+        state: idle
+        entity_id: timer.garbage_collected
+      sequence:
+      - service: input_boolean.turn_off
+        target:
+          entity_id:
+          - input_boolean.garbage_taken_out
+        data: {}
+      - service: notify.residents
+        data:
+          title: Trash collected
+          message: The trash was just collected. Bring in the trash bin.
+          data:
+            tag: trash
+            push:
+              sound: OnOffPasscodeUnlock_Haptic.caf
+      - service: timer.start
+        data:
+          duration: '0'
+        target:
+          entity_id:
+          - timer.garbage_collected
+    - conditions:
+      - condition: state
+        state: tomorrow
+        entity_id: sensor.trash_collection
+      - condition: time
+        after: '16:00:00'
+        before: 02:00:00
+      sequence:
+      - service: input_boolean.turn_on
+        target:
+          entity_id:
+          - input_boolean.garbage_taken_out
+        data: {}
+    default: []
+  mode: single
+- id: '1637035440300'
+  alias: Take out trash notification
+  description: ''
+  trigger:
+  - platform: time
+    at: '20:00:00'
+  - platform: time
+    at: '21:00:00'
+  - platform: time
+    at: '22:00:00'
+  - platform: time
+    at: '23:00:00'
+  - platform: time
+    at: 00:00:00
+  condition:
+  - condition: state
+    state: 'off'
+    entity_id: input_boolean.garbage_taken_out
+  - condition: state
+    state: tomorrow
+    entity_id: sensor.trash_collection
+  action:
+  - service: notify.residents
+    data:
+      title: Take out the trash can
+      message: Tomorrow is trash collection day.
+      data:
+        tag: trash
+        actions:
+        - action: TRASH_TAKEN_OUT
+          title: Mark as done.
+          icon: sfsymbols:checkmark
+        push:
+          sound: OnOffPasscodeUnlock_Haptic.caf
+  - wait_for_trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: TRASH_TAKEN_OUT
+  - service: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.garbage_taken_out
+    data: {}
+  - service: notify.residents
+    data:
+      message: clear_notification
+      data:
+        tag: trash
+  mode: restart
+- id: '1637155385500'
+  alias: Downstairs Vacuum Unavailable correction & notification
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: vacuum.downstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 30
+  - platform: state
+    entity_id: vacuum.downstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+  - platform: state
+    entity_id: vacuum.downstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  - platform: state
+    entity_id: vacuum.downstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+    id: error
+  - platform: state
+    entity_id: vacuum.upstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 30
+  - platform: state
+    entity_id: vacuum.upstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+  - platform: state
+    entity_id: vacuum.upstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  - platform: state
+    entity_id: vacuum.upstairs
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+    id: error
+  condition:
+  - condition: not
+    conditions:
+    - condition: trigger
+      id: abort
+  action:
+  - condition: state
+    entity_id: vacuum.downstairs
+    state: unavailable
+  - condition: state
+    entity_id: vacuum.upstairs
+    state: unavailable
+  - service: homeassistant.reload_config_entry
+    data: {}
+    target:
+      entity_id:
+      - vacuum.downstairs
+      - vacuum.upstairs
+  - condition: or
+    conditions:
+    - condition: trigger
+      id: error
+    - condition: trigger
+      id: error
+  - service: notify.daniel
+    data:
+      title: Vacuums
+      message: Both Shark vacuums have been unavailable for 30 minutes after 4 attempts
+        at reconnecting. Long Press to restart Home Assistant
+      data:
+        tag: vacuum-error
+        actions:
+        - action: RESTART
+          title: Restart Home Assistant
+          icon: sfsymbols:restart.circle
+        push:
+          sound: CameraCountdownImminent_Haptic.caf
+  - wait_for_trigger:
+    - platform: event
+      event_type: mobile_app_nitification_action
+      event_data:
+        action: RESTART
+      context:
+        user_id:
+        - 986fa0c7326e4e45ab32ef406f5ba200
+    continue_on_timeout: false
+  - service: homeassistant.restart
+    data: {}
+  mode: restart
+- id: '1637503242846'
+  alias: Clear front door unlocked notification
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: lock.deadbolt
+    to: locked
+    from: unlocked
+  condition: []
+  action:
+  - service: notify.residents
+    data:
+      message: clear_notification
+      data:
+        tag: deadbolt
+  mode: single
+- id: '1639286063256'
+  alias: apple watch garage
+  description: ''
+  trigger:
+  - platform: event
+    event_type: ios.action_fired
+    event_data:
+      actionName: Garage
+  condition: []
+  action:
+  - service: cover.toggle
+    target:
+      entity_id: cover.garage_door_3
+  mode: single
+- id: '1646849891124'
+  alias: Dog Gate Reminder
+  description: ''
+  trigger:
+  - type: opened
+    platform: device
+    device_id: 4017629ef37f58a5beecf90db827c2b7
+    entity_id: binary_sensor.dog_gate_contact_sensor_status
+    domain: binary_sensor
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 10
+  condition: []
+  action:
+  - service: media_player.volume_set
+    data:
+      volume_level: 0.95
+    target:
+      entity_id:
+      - media_player.hs8s
+  - service: tts.cloud_say
+    data:
+      message: Don’t forget to close the gate.
+      entity_id: media_player.hs8s
+  - wait_for_trigger:
+    - platform: state
+      entity_id: binary_sensor.dog_gate_contact_sensor_status
+      to: 'off'
+      from: 'on'
+    continue_on_timeout: false
+    timeout: 00:00:30
+  - service: tts.cloud_say
+    data:
+      message: Thanks.
+      entity_id: media_player.hs8s
+  mode: restart
+- id: '1647678098944'
+  alias: Update Available Notification
+  description: ''
+  trigger:
+  - platform: template
+    value_template: '{{ states(''sensor.update_available_count'')|int > 0 }}'
+  - platform: template
+    value_template: '{{ states(''sensor.update_available_count'')|int > 5 }}'
+  - platform: template
+    value_template: '{{ states(''sensor.update_available_count'')|int > 10 }}'
+  - platform: template
+    value_template: '{{ states(''sensor.update_available_count'')|int > 15 }}'
+  - platform: template
+    value_template: '{{ states(''sensor.update_available_count'')|int > 20 }}'
+  - platform: template
+    value_template: '{{ states(''sensor.update_available_count'')|int > 25 }}'
+  - platform: template
+    value_template: '{{ states(''sensor.update_available_count'')|int > 30 }}'
+  condition: []
+  action:
+  - delay:
+      hours: 0
+      minutes: 30
+      seconds: 0
+      milliseconds: 0
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.update_available_count
+      state: '0'
+  - service: notify.daniel
+    data:
+      message: '{% if states(''sensor.update_available_count'')|int == 1 %} There
+        is one new update available in Home Asssistant. {% else %}There are {{states(''sensor.update_available_count'')|string}}
+        new updates available in Home Assistant. {% endif %}'
+      data:
+        tag: update-available
+        push:
+          sound: OnOffPasscodeUnlock_Haptic.caf
+        url: /lovelace-admin/updates
+      title: Update Available
+  mode: single
+- id: '1647813424965'
+  alias: Netflix Open Boolean
+  description: ''
+  trigger:
+  - platform: device
+    device_id: 6c924efb38913f1b579d735ae7bdc72f
+    domain: media_player
+    entity_id: media_player.living_room_roku
+    type: turned_on
+    id: netflix
+  - platform: device
+    device_id: 6c924efb38913f1b579d735ae7bdc72f
+    domain: media_player
+    entity_id: media_player.living_room_roku
+    type: turned_off
+    id: not_netflix
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: netflix
+      sequence:
+      - service: input_boolean.turn_on
+        data: {}
+        target:
+          entity_id: input_boolean.netflix_open
+    - conditions:
+      - condition: trigger
+        id: not_netflix
+      sequence:
+      - service: input_boolean.turn_off
+        data: {}
+        target:
+          entity_id: input_boolean.netflix_open
+    default: []
+  mode: single
+- id: '1647873304631'
+  alias: Stairs & Entry Motion Activated Lights
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.stairs_entry_occupancy
+    id: 'on'
+    from: 'off'
+    to: 'on'
+  - platform: state
+    entity_id: binary_sensor.stairs_entry_occupancy
+    id: 'off'
+    from: 'on'
+    to: 'off'
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      - condition: state
+        entity_id: timer.disable_stairs_entry_light_automation_timer
+        state: idle
+      sequence:
+      - choose:
+        - conditions:
+          - condition: state
+            entity_id: input_boolean.guest_mode
+            state: 'on'
+          - condition: time
+            before: input_datetime.stairs_entry_motion_automation_stop_time
+            after: 08:00:00
+            weekday:
+            - sun
+            - sat
+            - fri
+            - thu
+            - wed
+            - tue
+            - mon
+          - condition: state
+            entity_id: input_boolean.stairs_and_entry_motion_activated_lights
+            state: 'off'
+          sequence:
+          - choose:
+            - conditions:
+              - condition: state
+                entity_id: input_boolean.stairs_entry_light_automation_disable_after_time
+                state: 'on'
+              - condition: time
+                before: input_datetime.stairs_entry_motion_automation_stop_time
+                after: 08:00:00
+                weekday:
+                - sun
+                - sat
+                - fri
+                - thu
+                - wed
+                - tue
+                - mon
+              sequence:
+              - service: light.turn_on
+                data:
+                  brightness_pct: 100
+                target:
+                  entity_id:
+                  - light.stairs_entry_chandelier
+                  - light.stairs_entry_ceiling_lights
+            - conditions:
+              - condition: state
+                entity_id: input_boolean.stairs_entry_light_automation_disable_after_time
+                state: 'off'
+              sequence:
+              - service: light.turn_on
+                data:
+                  brightness_pct: 100
+                target:
+                  entity_id:
+                  - light.stairs_entry_ceiling_lights
+                  - light.stairs_entry_chandelier
+            default: []
+        - conditions:
+          - condition: state
+            entity_id: input_boolean.guest_mode
+            state: 'off'
+          sequence:
+          - service: light.turn_on
+            data:
+              brightness_pct: 100
+            target:
+              entity_id:
+              - light.stairs_entry_chandelier
+              - light.stairs_entry_ceiling_lights
+        default: []
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - service: light.turn_off
+        data:
+          transition: 5
+        target:
+          entity_id:
+          - light.stairs_entry_ceiling_lights
+          - light.stairs_entry_chandelier
+    default: []
+  mode: single
+- id: '1647879381190'
+  alias: Loft TV dims lights
+  description: ''
+  trigger:
+  - platform: device
+    type: turned_on
+    device_id: 81f75b9f18f2b9aebf29fb21c2004a12
+    entity_id: e5757cd4b25b52fe79acf11030a5e8be
+    domain: remote
+  condition:
+  - condition: device
+    type: is_on
+    device_id: e7b254a839b4ce99d2c9dd1018506646
+    entity_id: light.loft_ceiling_lights
+    domain: light
+  - condition: sun
+    before: sunrise
+    after: sunset
+  action:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'off'
+      sequence:
+      - data: {}
+        target:
+          area_id: stairs_entry
+        action: light.turn_off
+      - data:
+          brightness_pct: 8
+          transition: 2
+        target:
+          area_id: loft
+        action: light.turn_on
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.guest_mode
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.loft_tv_automation
+        state: 'on'
+      sequence:
+      - data: {}
+        target:
+          entity_id:
+          - light.stairs_entry_ceiling_lights
+          - light.stairs_entry_chandelier
+        action: light.turn_off
+      - data:
+          transition: 2
+          brightness_pct: 8
+        target:
+          entity_id:
+          - light.loft_floor_lamp
+          - light.loft_ceiling_lights
+        action: light.turn_on
+    default: []
+  mode: single
+- id: '1647880333587'
+  alias: Upstairs Rooms during guest mode
+  description: ''
+  trigger:
+  - platform: time
+    at: input_datetime.guest_mode_turn_off_gym_lights_tim
+    id: gym
+  - platform: time
+    at: input_datetime.guest_mode_turn_off_guest_bedroom_lights_time
+    id: guest_bedroom
+  - platform: time
+    at: input_datetime.guest_mode_turn_off_office_lights_time
+    id: office
+  condition:
+  - condition: state
+    entity_id: input_boolean.guest_mode
+    state: 'on'
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: gym
+      - condition: state
+        entity_id: input_boolean.guest_mode_turn_off_gym_lights
+        state: 'on'
+      sequence:
+      - type: turn_off
+        device_id: afb47c3039056d57e55829a79e4bca02
+        entity_id: switch.gym_ceiling_fan_light
+        domain: switch
+    - conditions:
+      - condition: trigger
+        id: guest_bedroom
+      - condition: state
+        entity_id: input_boolean.guest_mode_turn_off_guest_bedroom_lights
+        state: 'on'
+      sequence:
+      - type: turn_off
+        device_id: 04833da80aac8e195ca980c04cea5db2
+        entity_id: switch.guest_bedroom_closet_light
+        domain: switch
+      - type: turn_off
+        device_id: 29418744dee269096d4231a540ed320b
+        entity_id: switch.guest_bedroom_fan_light
+        domain: switch
+    - conditions:
+      - condition: trigger
+        id: office
+      - condition: state
+        entity_id: input_boolean.guest_mode_turn_off_office_lights
+        state: 'on'
+      sequence:
+      - type: turn_off
+        device_id: 178b7303bb04e26cddf25897dec95004
+        entity_id: switch.office_ceiling_fan_light
+        domain: switch
+      - type: turn_off
+        device_id: cf4e4f1b075de1023441f9e503465c08
+        entity_id: switch.office_lamp_control
+        domain: switch
+    default: []
+  mode: parallel
+  max: 4
+- id: '1647909044527'
+  alias: Guest Mode Upstairs Thermostat
+  description: ''
+  trigger:
+  - platform: time
+    at: '20:00:00'
+    id: night
+  - platform: time
+    at: 06:00:00
+    id: day
+  condition:
+  - condition: state
+    entity_id: input_boolean.guest_mode
+    state: 'on'
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: night
+      sequence:
+      - service: climate.set_temperature
+        data:
+          target_temp_high: 0
+          hvac_mode: heat_cool
+          target_temp_low: 0
+        target:
+          entity_id: climate.upstairs
+    - conditions:
+      - condition: trigger
+        id: day
+      sequence:
+      - service: climate.set_temperature
+        data:
+          target_temp_high: 0
+          target_temp_low: 0
+        target:
+          entity_id: climate.upstairs
+    default: []
+  mode: single
+- id: '1647918798411'
+  alias: persistent_notification_dismiss_http_login
+  trigger:
+  - platform: event
+    event_type: state_changed
+    event_data:
+      entity_id: persistent_notification.http_login
+      old_state:
+  condition: []
+  action:
+  - service: persistent_notification.dismiss
+    data:
+      notification_id: http_login
+- id: '1647982369524'
+  alias: Washer Reminder
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: input_boolean.washer_ready
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+  - platform: state
+    entity_id: input_boolean.washer_ready
+    from: 'off'
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 40
+      seconds: 0
+  condition:
+  - condition: state
+    entity_id: sensor.dryer
+    state: 'off'
+  action:
+  - service: media_player.volume_set
+    data:
+      volume_level: 0.75
+    target:
+      entity_id: media_player.hs8s
+  - service: tts.cloud_say
+    data:
+      message: Don’t forget to move the laundry from the washer to the dryer.
+      entity_id: media_player.hs8s
+  mode: single
+- id: '1647982452939'
+  alias: Washer Door Opened
+  description: ''
+  trigger:
+  - type: opened
+    platform: device
+    device_id: 2fbbd72165ecfd42068dcaed6cf77533
+    entity_id: binary_sensor.washer_door_contact_sensor_status
+    domain: binary_sensor
+  condition: []
+  action:
+  - service: input_boolean.turn_off
+    data: {}
+    target:
+      entity_id: input_boolean.washer_ready
+  - service: notify.residents
+    data:
+      message: clear_notification
+      data:
+        tag: washer-finished
+  mode: single
+- id: '1647983200823'
+  alias: Dryer Door Opens
+  description: ''
+  trigger:
+  - type: opened
+    platform: device
+    device_id: e5e3771037cc85d96c94767cb8fa532f
+    entity_id: binary_sensor.dryer_door_contact_sensor_status
+    domain: binary_sensor
+  condition: []
+  action:
+  - service: input_boolean.turn_off
+    data: {}
+    target:
+      entity_id: input_boolean.dryer_ready
+  - service: notify.residents
+    data:
+      message: clear_notification
+      data:
+        tag: dryer-finished
+  mode: single
+- id: '1647983366500'
+  alias: Dryer Reminder
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: input_boolean.dryer_ready
+    to: 'on'
+    from: 'off'
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+  - platform: state
+    entity_id: input_boolean.dryer_ready
+    to: 'on'
+    from: 'off'
+    for:
+      hours: 0
+      minutes: 40
+      seconds: 0
+  condition: []
+  action:
+  - service: media_player.volume_set
+    data:
+      volume_level: 0.75
+    target:
+      entity_id: media_player.hs8s
+  - service: tts.cloud_say
+    data:
+      message: Don't forget– there is still laundry in the dryer.
+      entity_id: media_player.hs8s
+  mode: single
+- id: '1648147279759'
+  alias: dismiss browser_mod more info
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.fans_on
+    to: '0'
+  - platform: state
+    entity_id: sensor.lights_on
+    to: '0'
+  condition: []
+  action:
+  - service: browser_mod.close_popup
+    data: {}
+  mode: single
+- id: '1648356891310'
+  alias: Family Member Arrives
+  description: ''
+  trigger:
+  - platform: zone
+    entity_id: person.kellie
+    zone: zone.home
+    event: enter
+  - platform: zone
+    entity_id: person.cary
+    zone: zone.home
+    event: enter
+  - platform: zone
+    entity_id: person.rachel
+    zone: zone.home
+    event: enter
+  condition: []
+  action:
+  - data: {}
+    target:
+      entity_id: lock.deadbolt
+    action: lock.unlock
+  - data: {}
+    action: script.garage_carriage_lights
+  mode: single
+- id: '1649528141460'
+  alias: Printer Power Cycle
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.epson_et_4750_series
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - platform: state
+    entity_id: sensor.epson_et_4750_series
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  - platform: state
+    entity_id: sensor.epson_et_4750_series
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+  - platform: state
+    entity_id: sensor.epson_et_4750_series
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+  condition: []
+  action:
+  - type: turn_off
+    device_id: 242e508698277a7ba5dbe32846df9615
+    entity_id: switch.sonoff_outlet_1_on_off
+    domain: switch
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 10
+      milliseconds: 0
+  - type: turn_on
+    device_id: 242e508698277a7ba5dbe32846df9615
+    entity_id: switch.sonoff_outlet_1_on_off
+    domain: switch
+  mode: single
+- id: '1649528337244'
+  alias: Sonos Reload
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: media_player.hs8s
+    to: unavailable
+  condition: []
+  action:
+  - service: homeassistant.reload_config_entry
+    data: {}
+    target:
+      device_id: e00dac86c73f9621fa80ab2982919347
+  mode: single
+- id: '1649703316601'
+  alias: Log In Notification
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.last_successful_authentication
+  condition:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.last_successful_authentication
+      attribute: username
+      state: Daniel
+    - condition: state
+      entity_id: sensor.last_successful_authentication
+      state: Supervisor
+  action:
+  - service: notify.daniel
+    data:
+      message: '{{state_attr(''sensor.last_successful_authentication'',''username'')|string
+        + '' just logged in.''}}'
+      title: User Login
+      data:
+        tag: log-in
+        push:
+          sound: OnOffPasscodeUnlock_Haptic.caf
+  mode: single
+- id: '1649878183845'
+  alias: Pantry Door (updated)
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.kitchen_pantry_door_contact_sensor_status
+    to: 'on'
+    from: 'off'
+  condition:
+  - condition: time
+    before: 06:00:00
+    after: '18:00:00'
+    enabled: false
+  action:
+  - if:
+    - condition: state
+      entity_id: light.kitchen_island_pendants
+      state: 'on'
+    then:
+    - service: input_number.set_value
+      data:
+        value: '{{ state_attr(''light.kitchen_island_pendants'',''brightness'') |
+          int }}'
+      target:
+        entity_id: input_number.pantry_automation
+    else:
+    - service: input_number.set_value
+      data:
+        value: '0'
+      target:
+        entity_id: input_number.pantry_automation
+  - service: light.turn_on
+    data:
+      brightness: 255
+    target:
+      entity_id: light.kitchen_island_pendants
+  - wait_for_trigger:
+    - platform: state
+      entity_id:
+      - binary_sensor.kitchen_pantry_door_contact_sensor_status
+      to: 'off'
+      from: 'on'
+    timeout: 00:03:00
+  - service: light.turn_on
+    data:
+      brightness: '{{ states(''input_number.pantry_automation'') | int }}'
+    target:
+      entity_id: light.kitchen_island_pendants
+  mode: single
+- id: '1649948515733'
+  alias: Vacuum Error Notification
+  description: ''
+  trigger:
+  - platform: template
+    value_template: '{{ not state_attr(''vacuum.downstairs'',''last_error_message'')|string|lower
+      == ''none'' }}'
+    id: downstairs
+  - platform: template
+    value_template: '{{ not state_attr(''vacuum.upstairs'',''last_error_message'')|string|lower
+      == ''none'' }}'
+    id: upstairs
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: downstairs
+      sequence:
+      - service: notify.residents
+        data:
+          message: The downstairs vacuum {{ state_attr('vacuum.downstairs','last_error_message')
+            | string | lower }}.
+          title: Vacuum Error
+          data:
+            url: /lovelace/vacuums
+            tag: vacuums
+            push:
+              sound: CameraCountdownImminent_Haptic.caf
+    - conditions:
+      - condition: trigger
+        id: upstairs
+      sequence:
+      - service: notify.residents
+        data:
+          message: The upstairs vacuum {{ state_attr('vacuum.upstairs','last_error_message')
+            | string | lower }}.
+          title: Vacuum Error
+          data:
+            url: /lovelace/vacuums
+            tag: vacuums
+            push:
+              sound: CameraCountdownImminent_Haptic.caf
+    default: []
+  mode: single
+- id: '1649951756989'
+  alias: Upstairs Vacuum Started Cleaning
+  description: ''
+  trigger:
+  - platform: state
+    to: cleaning
+    entity_id: vacuum.upstairs
+    id: cleaning
+  - platform: state
+    entity_id: vacuum.upstairs
+    to: docked
+    id: docked
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: cleaning
+      sequence:
+      - service: notify.residents
+        data:
+          message: The upstairs vacuum has started cleaning. long press this notification
+            to send it home
+          title: Upstairs Vacuum
+          data:
+            url: /lovelace/vacuums
+            tag: upstairs-cleaning
+            actions:
+            - action: SEND_HOME
+              title: Send Home
+            push:
+              sound: OnOffPasscodeUnlock_Haptic.caf
+      - wait_for_trigger:
+        - platform: event
+          event_type: mobile_app_notification_action
+          event_data:
+            action: SEND_HOME
+          id: send_home
+        continue_on_timeout: false
+      - service: vacuum.return_to_base
+        data: {}
+        target:
+          entity_id: vacuum.upstairs
+    - conditions:
+      - condition: trigger
+        id: docked
+      sequence:
+      - service: notify.residents
+        data:
+          message: clear_notification
+          data:
+            tag: upstairs-cleaning
+    default: []
+  mode: restart
+- id: '1649959780645'
+  alias: Sleep Time Lights Off
+  description: ''
+  trigger:
+  - platform: template
+    value_template: "{{ (\n    states('sensor.bed_occupants_count') | int >= 1\n      and
+      is_state('sensor.daniels_iphone_13_pro_max_battery_state','Charging')\n      and
+      is_state('person.daniel','home')\n) \nand \n  (\n    now().hour > 18  \n    or
+      now().hour < 4\n  )\n}}"
+  condition: []
+  action:
+  - service: light.turn_off
+    data: {}
+    target:
+      area_id:
+      - master_bedroom
+      - master_bathroom
+  - condition: state
+    entity_id: input_boolean.guest_mode
+    state: 'off'
+  - service: light.turn_off
+    data: {}
+    target:
+      entity_id: light.all_lights
+  mode: single
+- id: '1649960919633'
+  alias: In Bed (any time)
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.bed_occupants_count
+    from: '0'
+  condition:
+  - condition: state
+    entity_id: binary_sensor.master_bathroom_motion_sensors
+    state: 'off'
+  action:
+  - service: light.turn_off
+    data: {}
+    target:
+      area_id: master_bathroom
+  mode: single
+- id: '1649965381725'
+  alias: Network Cabinet Overheat notification
+  description: ''
+  trigger:
+  - platform: template
+    value_template: '{{ states(''sensor.network_cabinet_weather_sensor_temperature'')
+      | int > 90 }}'
+  condition: []
+  action:
+  - service: notify.daniel
+    data:
+      title: Network Cabinet
+      message: The temperature in the Network Cabinet has risen above 90ºF.
+      data:
+        tag: network-cabinet-overheat
+        url: /lovelace-admin/system
+        push:
+          sound: CameraCountdownImminent_Haptic.caf
+  - wait_for_trigger:
+    - platform: template
+      value_template: '{{ states(''sensor.network_cabinet_weather_sensor_temperature'')
+        | int > 90 }}'
+  - service: notify.daniel
+    data:
+      message: clear_notification
+      data:
+        tag: network-cabinet-overheat
+  mode: single
+- id: '1649998007635'
+  alias: Stale Backup Notification
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: binary_sensor.backups_stale
+    from: 'off'
+    to: 'on'
+  condition: []
+  action:
+  - service: notify.daniel
+    data:
+      title: Backup Error
+      message: There was a problem backing up Home Assistant to Google Drive.
+      data:
+        tag: backup-error
+        url: /hassio/backups
+        push:
+          sound: CameraCountdownImminent_Haptic.caf
+  mode: single
+- id: '1650034607235'
+  alias: IOS Action
+  description: ''
+  trigger:
+  - platform: event
+    event_type: ios.action_fired
+    event_data:
+      actionName: open_garage
+    id: garage
+    context: {}
+  - platform: event
+    event_type: ios.action_fired
+    event_data:
+      actionName: unlock_front_door
+    id: front_door
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: garage
+      sequence:
+      - service: cover.toggle
+        data: {}
+        target:
+          entity_id: cover.garage_door_3
+    - conditions:
+      - condition: trigger
+        id: front_door
+      sequence:
+      - service: lock.unlock
+        data: {}
+        target:
+          entity_id: lock.deadbolt
+    default: []
+  mode: single
+- id: '1650041166679'
+  alias: Fix Patio Fan Light Tracking
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: input_button.fix_patio_fan_light_tracking
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: light.patio_fan
+        state: 'off'
+      sequence:
+      - service: bond.set_light_power_tracked_state
+        data:
+          power_state: true
+          entity_id: light.patio_fan
+      - device_id: 8916b0ac7a037d4f4cad626afc323d4d
+        domain: fan
+        entity_id: fan.patio_fan
+        type: turn_off
+    - conditions:
+      - condition: state
+        entity_id: light.patio_fan
+        state: 'on'
+      sequence:
+      - service: bond.set_light_power_tracked_state
+        data:
+          power_state: false
+          entity_id: light.patio_fan
+      - type: turn_on
+        device_id: 8916b0ac7a037d4f4cad626afc323d4d
+        entity_id: light.patio_fan
+        domain: light
+    default: []
+  mode: single
+- id: '1650072266333'
+  alias: IFTTT Call Service
+  description: ''
+  trigger:
+  - platform: event
+    event_type: ifttt_webhook_received
+    event_data:
+      action: call-service
+  action:
+  - service: '{{trigger.event.data.service}}'
+    data_template:
+      entity_id: '{{trigger.event.data.entity_id}}'
+  mode: queued
+  max: 4
+- id: '1650129323330'
+  alias: Unavailable Entities Notification
+  description: ''
+  trigger:
+  - platform: numeric_state
+    entity_id: sensor.unavailable_entities_count
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    above: '0'
+  condition: []
+  action:
+  - service: notify.daniel
+    data:
+      message: '{{''There are currently '' + states(''sensor.unavailable_entities_count'')|string
+        + '' unavailable entities in Home Assistant.'' }}'
+      title: Unavailable Entities
+      data:
+        url: /lovelace-admin/unavailable-entities
+        tag: unavailable-entities
+        push:
+          sound: CameraCountdownImminent_Haptic.caf
+  - wait_for_trigger:
+    - platform: state
+      entity_id: sensor.unavailable_entities_count
+      to: '0'
+  - service: notify.daniel
+    data:
+      message: clear_notification
+      data:
+        tag: unavailable-entities
+  mode: single
+- id: '1650163202320'
+  alias: AdGuard Reload
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: switch.adguard_protection
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+  condition: []
+  action:
+  - service: homeassistant.reload_config_entry
+    data: {}
+    target:
+      entity_id: switch.adguard_protection
+  mode: single
+- id: '1650468621575'
+  alias: Watchman Reloading
+  description: ''
+  trigger:
+  - platform: time_pattern
+    minutes: '1'
+  condition: []
+  action:
+  - service: homeassistant.reload_core_config
+    data: {}
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 30
+      milliseconds: 0
+  - service: watchman.report
+    data: {}
+  mode: single
+- id: '1650504406104'
+  alias: Patio Door Automation
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.patio_door_status
+    from: Closed
+    to: Open
+    id: Open Patio Door
+  - platform: state
+    entity_id: sensor.patio_door_status
+    from: Open
+    to: Closed
+    id: Close Patio Door
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: Open Patio Door
+      sequence:
+      - service: script.turn_on
+        data: {}
+        target:
+          entity_id:
+          - script.patio_fan_on
+          - script.1634390570634
+    - conditions:
+      - condition: trigger
+        id: Close Patio Door
+      sequence:
+      - service: homeassistant.turn_off
+        data: {}
+        target:
+          entity_id:
+          - fan.patio_fan
+          - light.patio_fan
+          - switch.patio_string_lights
+    default: []
+  mode: single
+- id: '1650723692841'
+  alias: Upstairs Bathroom Fan
+  description: ''
+  trigger:
+  - platform: numeric_state
+    entity_id: sensor.upstairs_bathroom_weather_sensor_humidity
+    above: '65'
+    id: 'on'
+  - platform: numeric_state
+    entity_id: sensor.upstairs_bathroom_weather_sensor_humidity
+    id: 'off'
+    below: '64'
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - type: turn_on
+        device_id: 5f1a42abfdd9b07892172bd21275de21
+        entity_id: switch.upstairs_bathroom_exhaust_fan
+        domain: switch
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - type: turn_off
+        device_id: 5f1a42abfdd9b07892172bd21275de21
+        entity_id: switch.upstairs_bathroom_exhaust_fan
+        domain: switch
+    default: []
+  mode: single
+- id: '1650733027694'
+  alias: NUC Health Alert
+  description: ''
+  trigger:
+  - platform: state
+    entity_id: sensor.nuc_system_health
+    to: Requires attention
+    for:
+      hours: 0
+      minutes: 1
+      seconds: 0
+  condition: []
+  action:
+  - service: notify.daniel
+    data:
+      title: NUC System Health
+      message: '{{ state_attr(''sensor.nuc_system_health'',''message'') }}'
+      data:
+        tag: system-health
+        url: /lovelace-admin/system
+  mode: single
+- id: '1661979309150'
+  alias: Low Salt Notification
+  description: ''
+  trigger:
+  - type: value
+    platform: device
+    device_id: e5392ef689b560949a30cc1dae99f672
+    entity_id: sensor.water_softener_salt_level
+    domain: sensor
+    below: 50
+  condition: []
+  action:
+  - service: notify.residents
+    data:
+      title: Low salt level
+      message: It’s time to add salt to the water softener.
+      data:
+        tag: salt-level
+        push:
+          sound: camera_timer_final_second.caf
+  mode: single
+- id: '1667073656290'
+  alias: Pop Up Head Motion
+  description: ''
+  trigger:
+  - type: motion
+    platform: device
+    device_id: bc044ed946a2cc9c8fc0cbbc1bc4af92
+    entity_id: binary_sensor.aquara_motion_sensor_6_motion
+    domain: binary_sensor
+  condition: []
+  action:
+  - service: switch.turn_on
+    data: {}
+    target:
+      entity_id: switch.jumpscare_head_2_head
+  - service: script.halloween_strobe
+    data: {}
+  - service: switch.turn_off
+    data: {}
+    target:
+      entity_id: switch.jumpscare_head_2_head
+  mode: single
+- id: '1667238999078'
+  alias: Pop Up Head Remote
+  description: ''
+  trigger:
+  - device_id: 183fcbc20388d84aa3ad3c6482675661
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: remote_button_short_press
+  condition: []
+  action:
+  - if:
+    - condition: device
+      type: is_off
+      device_id: cf4e4f1b075de1023441f9e503465c08
+      entity_id: light.office_lamp_control
+      domain: light
+    then:
+    - service: script.sound_effect
+      data: {}
+  - service: switch.toggle
+    data: {}
+    target:
+      entity_id: switch.lumi_lumi_plug_maus01_switch
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 1
+      milliseconds: 0
+  - service: switch.toggle
+    data: {}
+    target:
+      entity_id: switch.office_lamp_control
+  mode: single
+- id: '1668242887535'
+  alias: Work Bench Light Auto Off
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.garage_motion_sensors
+    from: 'on'
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+    id: turn_off
+  condition: []
+  action:
+  - service: homeassistant.turn_off
+    data: {}
+    target:
+      entity_id: switch.workbench_light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 5
+      milliseconds: 0
+  - service: homeassistant.turn_on
+    data: {}
+    target:
+      entity_id: switch.workbench_light
+  mode: single
+- id: '1669905524322'
+  alias: Guest Button
+  description: ''
+  trigger:
+  - device_id: a1256fc5a35a013ae8efc03e672ad58d
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: remote_button_short_press
+  condition: []
+  action:
+  - service: light.turn_off
+    data: {}
+    target:
+      device_id:
+      - afb47c3039056d57e55829a79e4bca02
+      - 0087f3774d078682253de667d85f1b1f
+      - f10248dbd3ce6540d9a3bcb3edf7a453
+      - 29418744dee269096d4231a540ed320b
+      - 04833da80aac8e195ca980c04cea5db2
+      - 69907bc8dd68681228b49db5fece4fc6
+      - fc3cbb48c65864a35dc24a967009e5e5
+      - abf7434e9823232d74407130b29da46a
+      - b6142e568faad487e7296f1a3d32f83a
+      - e7b254a839b4ce99d2c9dd1018506646
+      - 1934766a924ec326eb3efb2ddc0d4047
+      - 178b7303bb04e26cddf25897dec95004
+      - cf4e4f1b075de1023441f9e503465c08
+      entity_id:
+      - switch.daniels_office_lamp
+  mode: single
+- id: '1680960869822'
+  alias: Garage webhook controller
+  description: ''
+  trigger:
+  - platform: webhook
+    webhook_id: -xpQ9lZzZ55Vo2q-NBhUHvnP_
+    allowed_methods:
+    - POST
+    - PUT
+    - GET
+    local_only: false
+  condition: []
+  action:
+  - service: cover.toggle
+    data: {}
+    target:
+      entity_id: cover.garage_door_3
+  mode: single
+- id: '1686376800832'
+  alias: 3D Printer Notification
+  description: ''
+  trigger:
+  - platform: webhook
+    allowed_methods:
+    - POST
+    - PUT
+    local_only: false
+    webhook_id: 3d-printer-notification-GCxfD_c-PD851iO-W7zF3uBL
+    id: spaghetti
+  - platform: state
+    entity_id:
+    - sensor.3d_printer_state
+    to: complete
+    id: finish
+    from: printing
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: finish
+      sequence:
+      - service: notify.daniel
+        data:
+          message: "{{states('sensor.3d_printer_current_print')}} has finished printing!
+            \U0001F3C1"
+          title: 3D Printer
+          data:
+            entity_id: camera.3d_printer_camera
+            url: http://klipper.local/#/
+            tag: 3d-printer
+            push:
+              sound: 3rdParty_Success_Haptic.caf
+            actions:
+            - action: OPEN
+              title: Open Dashboard
+              uri: http://klipper.local/#/
+              icon: sfsymbols:gearshape.2
+            - action: OPEN
+              title: Open Console
+              uri: http://klipper.local/#/console
+              icon: sfsymbols:note.text
+            - action: OPEN
+              title: Open Camera
+              uri: http://klipper.local/webcam?action=stream
+              icon: sfsymbols:web.camera
+      - service: tts.cloud_say
+        data:
+          cache: true
+          entity_id: media_player.dining_room
+          message: The 3D printer has finished a job!
+    - conditions:
+      - condition: trigger
+        id: paused
+      sequence:
+      - service: notify.daniel
+        data:
+          message: '{{states(''sensor.3d_printer_current_print'')}} has been paused.
+            ⏸️'
+          title: 3D Printer
+          data:
+            entity_id: camera.3d_printer_camera
+            url: http://klipper.local/#/
+            tag: 3d-printer
+            push:
+              sound: 3rdParty_Stop_Haptic.caf
+            actions:
+            - action: OPEN
+              title: Open Dashboard
+              uri: http://klipper.local/#/
+              icon: sfsymbols:gearshape.2
+            - action: OPEN
+              title: Open Console
+              uri: http://klipper.local/#/console
+              icon: sfsymbols:note.text
+            - action: OPEN
+              title: Open Camera
+              uri: http://klipper.local/webcam?action=stream
+              icon: sfsymbols:web.camera
+      - service: tts.cloud_say
+        data:
+          entity_id: media_player.dining_room
+          message: The 3D printer has paused a job!
+          cache: true
+    - conditions:
+      - condition: trigger
+        id: error
+      sequence:
+      - service: notify.daniel
+        data:
+          message: The printer has run into a problem.
+          title: ‼️ 3D Printer Error ‼️
+          data:
+            entity_id: camera.3d_printer_camera
+            url: http://klipper.local/#/
+            tag: 3d-printer
+            push:
+              sound: 3rdParty_Failure_Haptic.caf
+            actions:
+            - action: OPEN
+              title: Open Dashboard
+              uri: http://klipper.local/#/
+              icon: sfsymbols:gearshape.2
+            - action: OPEN
+              title: Open Console
+              uri: http://klipper.local/#/console
+              icon: sfsymbols:note.text
+            - action: OPEN
+              title: Open Camera
+              uri: http://klipper.local/webcam?action=stream
+              icon: sfsymbols:web.camera
+      - service: tts.cloud_say
+        data:
+          cache: true
+          entity_id: media_player.dining_room
+          message: The 3D printer has run into a problem!
+    - conditions:
+      - condition: trigger
+        id: printing
+      sequence:
+      - service: notify.daniel
+        data:
+          message: "{{states('sensor.3d_printer_current_print')}} has started printing.
+            \U0001F6A9"
+          title: 3D Printer
+          data:
+            entity_id: camera.3d_printer_thumbnail
+            url: http://klipper.local/#/
+            tag: 3d-printer
+            push:
+              sound: 3rdParty_DirectionUp_Haptic.caf
+            actions:
+            - action: OPEN
+              title: Open Dashboard
+              uri: http://klipper.local/#/
+              icon: sfsymbols:gearshape.2
+            - action: OPEN
+              title: Open Console
+              uri: http://klipper.local/#/console
+              icon: sfsymbols:note.text
+            - action: OPEN
+              title: Open Camera
+              uri: http://klipper.local/webcam?action=stream
+              icon: sfsymbols:web.camera
+    - conditions:
+      - condition: trigger
+        id: cancelled
+      sequence:
+      - service: notify.daniel
+        data:
+          message: "{{states('sensor.3d_printer_current_print')}} was cancelled. \U0001F6AB"
+          title: 3D Printer
+          data:
+            entity_id: camera.3d_printer_camera
+            url: http://klipper.local/#/
+            tag: 3d-printer
+            push:
+              sound: 3rdParty_Failure_Haptic.caf
+            actions:
+            - action: OPEN
+              title: Open Dashboard
+              uri: http://klipper.local/#/
+              icon: sfsymbols:gearshape.2
+            - action: OPEN
+              title: Open Console
+              uri: http://klipper.local/#/console
+              icon: sfsymbols:note.text
+            - action: OPEN
+              title: Open Camera
+              uri: http://klipper.local/webcam?action=stream
+              icon: sfsymbols:web.camera
+    - conditions:
+      - condition: trigger
+        id: spaghetti
+      sequence:
+      - service: notify.daniel
+        data:
+          message: "The printer has started making a plate of spaghetti. Obico hit
+            pause. \U0001F35D"
+          title: 3D Printer
+          data:
+            entity_id: camera.3d_printer_camera
+            url: http://klipper.local/#/
+            tag: 3d-printer
+            push:
+              sound: 3rdParty_Failure_Haptic.caf
+            actions:
+            - action: OPEN
+              title: Open Dashboard
+              uri: http://klipper.local/#/
+              icon: sfsymbols:gearshape.2
+            - action: OPEN
+              title: Open Console
+              uri: http://klipper.local/#/console
+              icon: sfsymbols:note.text
+            - action: OPEN
+              title: Open Camera
+              uri: http://klipper.local/webcam?action=stream
+              icon: sfsymbols:web.camera
+  mode: single
+- id: '1686654762183'
+  alias: 3D Printer Progress
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.3d_printer_progress
+    from:
+    to:
+  condition:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: automation.3d_printer_progress
+      state: unavailable
+    - condition: state
+      entity_id: automation.3d_printer_progress
+      state: unknown
+  action:
+  - service: number.set_value
+    data:
+      value: '{{ 100 - states(''sensor.3d_printer_progress'')|int }}'
+    target:
+      entity_id:
+      - number.wled_intensity
+  mode: single
+- id: '1686729292331'
+  alias: 3D Printer Ready
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - button.3d_printer_macro_trigger_ready
+  condition: []
+  action:
+  - device_id: 10943b3849910e7c107c68c2410c991f
+    domain: select
+    entity_id: select.wled_preset
+    type: select_option
+    option: Ready
+  mode: single
+- id: '1697644549130'
+  alias: Turn off Hyperion
+  description: Turns off Hyperion when the TV shuts off
+  trigger:
+  - platform: device
+    device_id: 6c924efb38913f1b579d735ae7bdc72f
+    domain: media_player
+    entity_id: c042a45293f2150ae988b071ae3fa65f
+    type: turned_off
+  condition: []
+  action:
+  - service: hassio.addon_stop
+    data:
+      addon: 4c317cbd_hyperionng
+  mode: single
+- id: '1698370197940'
+  alias: Halloween Button
+  description: Short press for head, long press for ghost
+  trigger:
+  - device_id: 183fcbc20388d84aa3ad3c6482675661
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: remote_button_short_press
+    id: Head
+  - device_id: 650abbc1d803f15d4e53b2e0275c352f
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: remote_button_short_press
+    id: Ghost
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - Head
+      sequence:
+      - service: automation.trigger
+        data:
+          skip_condition: true
+        target:
+          entity_id: automation.pop_up_head_motion
+    - conditions:
+      - condition: trigger
+        id:
+        - Ghost
+      sequence:
+      - device_id: 61aad4a23006af03e944dd766249f0e3
+        domain: button
+        entity_id: 013085b16f0d28db3f454c449d5167e4
+        type: press
+      - service: switch.turn_on
+        data: {}
+        target:
+          entity_id:
+          - switch.sonoff_s40lite_2_switch
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 2
+          milliseconds: 0
+      - service: switch.turn_off
+        data: {}
+        target:
+          entity_id: switch.sonoff_s40lite_2_switch
+  mode: single
+- id: '1706420202782'
+  alias: Desk Button
+  description: ''
+  trigger:
+  - device_id: 650abbc1d803f15d4e53b2e0275c352f
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: remote_button_short_press
+    id: 'on'
+  - device_id: 650abbc1d803f15d4e53b2e0275c352f
+    domain: zha
+    platform: device
+    type: remote_button_long_release
+    subtype: remote_button_long_release
+    id: 'off'
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - 'on'
+      sequence:
+      - data: {}
+        target:
+          device_id:
+          - 178b7303bb04e26cddf25897dec95004
+          - cf4e4f1b075de1023441f9e503465c08
+          - 10943b3849910e7c107c68c2410c991f
+          - 9bc8ce1b7bd2459f30b2188c5d9719e8
+          - 4d348ef24fa2c64c16e1aaffc4d0a837
+        action: light.turn_on
+    - conditions:
+      - condition: trigger
+        id:
+        - 'off'
+      sequence:
+      - data: {}
+        target:
+          device_id:
+          - 178b7303bb04e26cddf25897dec95004
+          - 10943b3849910e7c107c68c2410c991f
+          - 9bc8ce1b7bd2459f30b2188c5d9719e8
+          - 4d348ef24fa2c64c16e1aaffc4d0a837
+          - cf4e4f1b075de1023441f9e503465c08
+        action: light.turn_off
+  mode: single
+- id: '1721636383197'
+  alias: UPS shutdown
+  description: Shuts down the host system when UPS battery level reaches below 10%.
+  trigger:
+  - type: battery_level
+    platform: device
+    device_id: 5287aca6989fb384fbbb931e9053e5a1
+    entity_id: b006bbf5eba2db72b3db22af72a45900
+    domain: sensor
+    below: 10
+  condition: []
+  action:
+  - service: hassio.host_shutdown
+    metadata: {}
+    data: {}
+  mode: single
+- id: '1740032143274'
+  alias: ' Turn off Office when no presence'
+  description: ''
+  triggers:
+  - type: not_occupied
+    device_id: c089268bfcbed62c018371bef18232e0
+    entity_id: d129f200ad70e720bcaa9dc2e5976498
+    domain: binary_sensor
+    trigger: device
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: 69c98242088fd351ff7805618c529593
+    entity_id: eaf04a626910cad5bd8fa998764c4a97
+    domain: fan
+  - type: turn_off
+    device_id: cf4e4f1b075de1023441f9e503465c08
+    entity_id: 1755c004d40397179f836a4f0da019a7
+    domain: light
+  - type: turn_off
+    device_id: 178b7303bb04e26cddf25897dec95004
+    entity_id: 0f4d6f98f4e6318edbed2f91027e2968
+    domain: light
+  mode: single

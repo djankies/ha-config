@@ -1,0 +1,33 @@
+# person groups
+residents:
+  name: Residents
+  entities:
+    - person.daniel
+    - person.michael
+family:
+  name: Family
+  entities:
+    - person.cary
+    - person.rachel
+    - person.kellie
+
+# entities to be excluded from unavailable entity count
+ignored_entities:
+  name: Ignored Entities
+  entities:
+    - switch.washer_power_off
+    - switch.dryer_power_off
+
+
+entry_doors:
+  name: Entry Doors
+  entities:
+    - sensor.front_door_status
+    - sensor.garage_entry_door_status
+    - sensor.patio_door_status
+
+strobe_lights:
+  name: Strobe Lights
+  entities:
+    - light.fog_machine_light
+    - light.office_lamp_control

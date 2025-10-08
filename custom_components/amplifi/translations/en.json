@@ -1,0 +1,24 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Amplifi is already configured"
+    },
+    "error": {
+      "cannot_connect": "Enable to connect to amplifi router",
+      "invalid_auth": "Authentication to amplifi router failed",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "user": {
+        "title": "AmpliFi Login",
+        "description": "Enter the admin details of your AmpliFi router",
+        "data": {
+          "host": "AmpliFi Router Hostname/IP Address",
+          "password": "AmpliFi Router Admin Password",
+          "enable_new_devices": "Enable Newly Discovered Devices",
+          "scan_interval": "Update interval in seconds"
+        }
+      }
+    }
+  }
+}
