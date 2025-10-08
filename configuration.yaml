@@ -67,15 +67,15 @@ fan:
       living_room_fan_template:
         friendly_name: "Living Room Fan"
         value_template: "{{states('fan.living_room_fan')}}"
-        percentage_template: "{{state_attr('fan.living_room_fan_speed','percentage')}}"
+        percentage_template: "{{state_attr('fan.living_room_fan_speed','percentage') | int(0)}}"
         turn_on:
           service: fan.turn_on
-          entity_id: 
+          entity_id:
             - fan.living_room_fan
             - fan.living_room_fan_speed
         turn_off:
           service: fan.turn_off
-          entity_id: 
+          entity_id:
             - fan.living_room_fan
             - fan.living_room_fan_speed
         set_percentage:
@@ -84,7 +84,7 @@ fan:
             percentage: "{{percentage}}"
           target:
             entity_id: fan.living_room_fan_speed
-        direction_template: "{{state_attr('fan.living_room_fan_speed','direction',)}}"
+        direction_template: "{{state_attr('fan.living_room_fan_speed','direction') | default('forward')}}"
         set_direction:
           service: fan.set_direction
           target:

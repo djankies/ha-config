@@ -120,16 +120,13 @@
       seconds: 0
     from: 'on'
   condition:
-  - condition: device
-    device_id: 98a413827216655b8329ccb84d1a3cb3
-    domain: cover
-    entity_id: cover.garage_door_3
-    type: is_open
+  - condition: state
+    entity_id: cover.garage_door
+    state: 'open'
   action:
-  - device_id: 98a413827216655b8329ccb84d1a3cb3
-    domain: cover
-    entity_id: cover.garage_door_3
-    type: close
+  - service: cover.close_cover
+    target:
+      entity_id: cover.garage_door
   mode: single
 - id: '1633646465547'
   alias: Garage Lights
@@ -1320,11 +1317,8 @@
   - platform: time
     at: 09:00:00
   condition:
-  - type: is_humidity
-    condition: device
-    device_id: 2436b954b86075c67b986beff4c69444
+  - condition: numeric_state
     entity_id: sensor.ble_moisture_soil_quality_meter
-    domain: sensor
     below: 16
   action:
   - service: notify.residents

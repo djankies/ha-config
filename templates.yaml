@@ -125,24 +125,24 @@
       unique_id: 2625f069-a1cc-4c59-9701-0a3a6d32f825
       state: >-
         {% set data = namespace(numbers=[]) %}
-        {%- for item in states 
+        {%- for item in states
           |selectattr('state','eq','unavailable')
           |map(attribute='entity_id')
           |list-%}
-          {% if not item in expand('group.ignored_entities')|map(attribute='entity_id')|list 
-          and not "espresense" in item.entity_id %}
-          {% set data.numbers = data.numbers + [state_attr(item,'name')] %}
+          {% if not item in expand('group.ignored_entities')|map(attribute='entity_id')|list
+          and not "espresense" in item %}
+          {% set data.numbers = data.numbers + [item] %}
           {% endif %}
         {% endfor %}
         {{data.numbers|list|count}}
       icon: >-
         {% set data = namespace(numbers=[]) %}
-        {%- for item in states 
+        {%- for item in states
           |selectattr('state','eq','unavailable')
           |map(attribute='entity_id')
           |list-%}
           {% if not item in expand('group.ignored_entities')|map(attribute='entity_id')|list %}
-          {% set data.numbers = data.numbers + [state_attr(item,'name')] %}
+          {% set data.numbers = data.numbers + [item] %}
           {% endif %}
         {% endfor %}
         {% if data.numbers|list|count > 0 %}mdi:alert-circle
@@ -152,64 +152,85 @@
     - name: "HACS Update 1"
       unique_id: b872c2dd-1dee-4e24-a564-bf6383ca9af2
       state: >
+        {% if states.sensor.hacs is not none and states.sensor.hacs.attributes.repositories is defined %}
         {% set list = states.sensor.hacs.attributes.repositories %}
         {% if list|count >= 1 %}
         {{ list[0]['display_name'] }}
         {% else %}none
         {% endif %}
+        {% else %}unavailable
+        {% endif %}
 
     - name: "HACS Update 2"
       unique_id: 65de3981-43d5-4159-b278-0f25d7bd8c77
       state: >
+        {% if states.sensor.hacs is not none and states.sensor.hacs.attributes.repositories is defined %}
         {% set list = states.sensor.hacs.attributes.repositories %}
         {% if list|count >= 2 %}
         {{ list[1]['display_name'] }}
         {% else %}none
         {% endif %}
+        {% else %}unavailable
+        {% endif %}
 
     - name: "HACS Update 3"
       unique_id: 2e5764ae-d991-4d03-b1fb-6fbba7589f2e
       state: >
+        {% if states.sensor.hacs is not none and states.sensor.hacs.attributes.repositories is defined %}
         {% set list = states.sensor.hacs.attributes.repositories %}
         {% if list|count >= 3 %}
         {{ list[2]['display_name'] }}
         {% else %}none
         {% endif %}
+        {% else %}unavailable
+        {% endif %}
 
     - name: "HACS Update 4"
       unique_id: 24b14dae-d72a-4c04-ad2c-99a0103b441c
       state: >
+        {% if states.sensor.hacs is not none and states.sensor.hacs.attributes.repositories is defined %}
         {% set list = states.sensor.hacs.attributes.repositories %}
         {% if list|count >= 4 %}
         {{ list[3]['display_name'] }}
         {% else %}none
         {% endif %}
+        {% else %}unavailable
+        {% endif %}
 
     - name: "HACS Update 5"
       unique_id: bd08ae52-7940-4553-bad5-0f6d79fbfa6f
       state: >
+        {% if states.sensor.hacs is not none and states.sensor.hacs.attributes.repositories is defined %}
         {% set list = states.sensor.hacs.attributes.repositories %}
         {% if list|count >= 5 %}
         {{ list[4]['display_name'] }}
         {% else %}none
         {% endif %}
+        {% else %}unavailable
+        {% endif %}
 
     - name: "HACS Update 6"
       unique_id: ea2cd2ea-d18f-4c2b-ba82-8b27aa3f4911
       state: >
+        {% if states.sensor.hacs is not none and states.sensor.hacs.attributes.repositories is defined %}
         {% set list = states.sensor.hacs.attributes.repositories %}
         {% if list|count >= 6 %}
         {{ list[5]['display_name'] }}
         {% else %}none
         {% endif %}
+        {% else %}unavailable
+        {% endif %}
 
     - name: "HACS Update 7"
       unique_id: a6b002ff-ede0-4a8f-9a6b-9ea3cb2a30c5
       state: >
+        {% if states.sensor.hacs is not none and states.sensor.hacs.attributes.repositories is defined %}
         {% set list = states.sensor.hacs.attributes.repositories %}
         {% if list|count >= 7 %}
         {{ list[6]['display_name'] }}
         {% else %}none
+        {% endif %}
+        {% else %}unavailable
         {% endif %}
 
     - name: "Update Available Count"
