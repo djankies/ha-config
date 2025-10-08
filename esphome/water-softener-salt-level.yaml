@@ -9,7 +9,6 @@ logger:
 # Enable Home Assistant API
 api:
 
-
 ###
 ota:
   - platform: esphome
@@ -33,7 +32,7 @@ captive_portal:
 debug:
   update_interval: 5s
 
-###    
+###
 web_server:
   local: true
   auth:
@@ -46,7 +45,7 @@ status_led:
   pin:
     number: GPIO2
     inverted: true
-    
+
 number:
   - platform: template
     name: "Update interval (hours)"
@@ -83,7 +82,7 @@ binary_sensor:
   - platform: status
     name: "Status"
 
-###    
+###
 text_sensor:
   - platform: template
     name: Uptime
@@ -99,9 +98,8 @@ text_sensor:
   - platform: version
     name: "ESP Home Version"
 
-
 ###
-sensor:    
+sensor:
   - platform: ultrasonic
     trigger_pin: GPIO4
     echo_pin: GPIO5
@@ -109,8 +107,8 @@ sensor:
     update_interval: 1min
     filters:
       - calibrate_linear:
-        - 0.16 -> 0.0
-        - 0.72 -> 100.0
+          - 0.16 -> 0.0
+          - 0.72 -> 100.0
       - lambda: return 100 - x;
     unit_of_measurement: "%"
     accuracy_decimals: 1
@@ -119,7 +117,7 @@ sensor:
   - platform: wifi_signal
     name: "Wifi Signal"
     update_interval: 60s
-    
+
   - platform: uptime
     name: Uptime Sensor
     id: uptime_sensor

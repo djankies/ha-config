@@ -18,7 +18,6 @@ ignored_entities:
     - switch.washer_power_off
     - switch.dryer_power_off
 
-
 entry_doors:
   name: Entry Doors
   entities:

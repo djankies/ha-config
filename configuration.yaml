@@ -19,7 +19,7 @@ notify: !include notify.yaml
 ios:
   actions:
     - name: unlock_front_door
-      label: 
+      label:
         text: Unlock Front Door
       icon:
         icon: lock-open-variant
@@ -46,7 +46,7 @@ logger:
 
 # Proximity Sensor
 
-# Front Door Deadbolt lock template    
+# Front Door Deadbolt lock template
 lock:
   - platform: template
     name: Deadbolt
@@ -58,7 +58,6 @@ lock:
     unlock:
       - service: input_boolean.turn_off
         entity_id: input_boolean.front_door_deadbolt
-
 
 # Fan Templates
 fan:
@@ -108,7 +107,7 @@ cover:
         open_cover:
           - condition: state
             entity_id: cover.master_bedroom_blinds
-            state: 'closed'
+            state: "closed"
           - service: cover.set_cover_position
             data:
               position: 100
@@ -117,7 +116,7 @@ cover:
         close_cover:
           - condition: state
             entity_id: cover.master_bedroom_blinds
-            state: 'closed'
+            state: "closed"
           - service: cover.set_cover_position
             data:
               position: 70
@@ -165,11 +164,6 @@ frontend:
     - /hacsfiles/custom-sidebar/custom-sidebar.js
     - /hacsfiles/lovelace-card-mod/card-mod.js
     - /hacsfiles/custom-brand-icons/custom-brand-icons.js
-
-
-
 # Enable Browser Mod and settings
 # browser_mod:
-
-
 

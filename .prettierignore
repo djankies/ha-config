@@ -1,0 +1,64 @@
+# Dependencies and build artifacts
+node_modules/
+__pycache__/
+*.pyc
+deps/
+
+# Package manager lock files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+*.log.*
+
+# Binary/compiled files
+go2rtc-*
+*.ttf
+*.woff
+*.woff2
+*.eot
+
+# Image files
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.svg
+*.ico
+
+# Vendor/third-party code
+custom_components/
+
+# Themes and community components (often from external sources)
+themes/
+unused themes/
+www/community/
+
+# TTS generated files
+tts/
+
+# Blueprints (often from external sources)
+blueprints/
+
+# Cache and temporary files
+.cache/
+*.tmp
+*.temp
+
+# Home Assistant specific
+home-assistant_v2.db*
+secrets.yaml
+image/
+.storage/
+
+# Reports
+watchman_report.txt
+

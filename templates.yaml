@@ -1,4 +1,4 @@
-  # https://github.com/eoncire/HA_bed_presence
+# https://github.com/eoncire/HA_bed_presence
 - sensor:
     # bed sensors
     - name: Right Bed Sensor
@@ -9,7 +9,7 @@
         {% else %}
         mdi:bed-king-outline
         {% endif %}
-      state: >- 
+      state: >-
         {% if is_state('input_boolean.daniel_bed_status', 'on') %}
           In bed
         {% else %}
@@ -24,14 +24,14 @@
         {% else %}
         mdi:bed-king-outline
         {% endif %}
-      state: >- 
+      state: >-
         {% if is_state("input_boolean.ryan_bed_status", "on") %}
           In bed
         {% else %}
           Out of bed
         {% endif %}
 
-    - name: 'Bed Occupants Count'
+    - name: "Bed Occupants Count"
       unique_id: 02534ff9-70e0-42df-baa6-ce2f3258678e
       icon: mdi:bed
       state: >-
@@ -48,7 +48,7 @@
           error
         {% endif %}
 
-  #### Count Sensors ####
+    #### Count Sensors ####
     - name: "Fans On"
       unique_id: 469d5164-7b55-40d8-97f8-a98534a925a7
       icon: mdi:ceiling-fan
@@ -407,11 +407,11 @@
         {% endfor %}
         {{data.numbers|list|count}}
 
-  # Door Status Sensors
+    # Door Status Sensors
 
     - name: Patio Door Status
       unique_id: 8bd6f158-652f-4580-be55-660d621b0f8a
-      state: >- 
+      state: >-
         {% if states('binary_sensor.patio_door_contact_sensor_1_status') == 'on' 
         or states('binary_sensor.patio_door_contact_sensor_2_status') == 'on' %}
         Open
@@ -456,8 +456,8 @@
         mdi:door-closed
         {% endif %}
 
-  # Weather Sensors
-    - name: 'What to wear today'
+    # Weather Sensors
+    - name: "What to wear today"
       unique_id: 3c9b9479-3ba0-4f38-b59e-8232e0216952
       state: >-
         {% if state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 32 %}
@@ -474,7 +474,7 @@
           shorts & a T-shirt
         {% endif %}
 
-    - name: 'Need an umbrella today'
+    - name: "Need an umbrella today"
       unique_id: 1aebd8fa-2924-4f14-9722-3488bbb90f21
       state: >-
         {% if state_attr('weather.openweathermap','forecast')[0]['precipitation_probability'] > 10 %}
@@ -483,7 +483,7 @@
           false
         {% endif %}
 
-  # for tutorial
+    # for tutorial
     - name: "TV Backlight Brightness"
       unique_id: 55da4f4c-462d-405a-a5ef-82415682b30f
       icon: mdi:television
@@ -497,7 +497,7 @@
       unique_id: 42ecf06f-ca23-47ea-b4dd-ea34c6666480
       state: "{{(state_attr('light.dining_room_chandelier','brightness')|float/2.55)|round}}"
 
-  # Car
+    # Car
     - name: "Mazda CX-5"
       unique_id: 36046833-81dc-459a-93fe-6e5d1789259c
       state: >-
@@ -515,13 +515,13 @@
           mdi:car-off
         {% endif %}
 
-  # Human Time
+    # Human Time
     - name: "Time"
       state: "{{as_timestamp(now())|timestamp_custom('%-I:%M %p')}}"
       icon: mdi:clock
 
-  # rpi sensors
-  # https://github.com/ironsheep/RPi-Reporter-MQTT2HA-Daemon#installation
+    # rpi sensors
+    # https://github.com/ironsheep/RPi-Reporter-MQTT2HA-Daemon#installation
     - name: AdGuard RPI Memory Used Pct
       unique_id: 2b1c12fd-fe4e-4cbd-9640-c126f490dac9
       state: >-
@@ -548,7 +548,7 @@
         {{state_attr('sensor.rpi_monitor_raspberrypi','cpu')['load_5min_prcnt']}}
       unit_of_measurement: "%"
 
-    - name: AdGuard RPI CPU Use 1 Minute Average 
+    - name: AdGuard RPI CPU Use 1 Minute Average
       unique_id: 37c55272-3a18-4f1d-9b26-7d835f947c80
       state: >-
         {{state_attr('sensor.rpi_monitor_raspberrypi','cpu')['load_1min_prcnt']}}
@@ -587,7 +587,7 @@
           mdi:exclamation
         {% endif %}
 
-  # NUC system health
+    # NUC system health
     - name: NUC System Health
       unique_id: 02d904f4-39a9-4cca-8fa1-22b7b04ab84e
       state: >-
@@ -631,8 +631,8 @@
             none
           {% endif %}
 
-  # Alarm system
-    - name: 'Alarm System'
+    # Alarm system
+    - name: "Alarm System"
       icon: >-
         {% if is_state("input_boolean.armed", "on") %}
         mdi:shield-home
@@ -647,10 +647,10 @@
         {% endif %}
 
     - name: Daniel Direction of Travel
-      state: '{{ states.proximity.home.attributes.dir_of_travel }}'  
+      state: "{{ states.proximity.home.attributes.dir_of_travel }}"
 
 - binary_sensor:
     - name: Garage Door Status
-      unique_id: 63a0b9c7-90ea-49d0-9085-37080f07f517 
+      unique_id: 63a0b9c7-90ea-49d0-9085-37080f07f517
       state: "{{ is_state('binary_sensor.garage_contact_sensor_status','on') }}"
       delay_on: 00:00:15

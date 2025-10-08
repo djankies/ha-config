@@ -1,7 +1,7 @@
 # Minimal configuration of the standard time and date sensor
 - platform: time_date
   display_options:
-    - 'date_time_iso'
+    - "date_time_iso"
 
 # ESPresense Beacon
 # - platform: mqtt_room
@@ -19,8 +19,6 @@
 #     - 172.30.32.2
 #     - 172.17.0.2
 
-
-
 # # NUC Processor Temp
 # - platform: command_line
 #   name: NUC CPU Temp
@@ -35,8 +33,3 @@
   unique_id: e0542d75-b40e-4671-826d-5643e409bf9b
   name: Failed Login
   command: "grep -c 'Login attempt' /home/hass/.homeassistant/home-assistant.log"
-
-
-
-
-

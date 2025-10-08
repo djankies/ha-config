@@ -43,10 +43,9 @@ switch:
     id: local_timer
     optimistic: true
 
-
 binary_sensor:
   - platform: gpio
-    pin: 
+    pin:
       number: GPIO4
       mode:
         input: true
@@ -55,25 +54,22 @@ binary_sensor:
     id: toggle
     on_press:
       then:
-        - delay: 500ms   
+        - delay: 500ms
         - if:
-            condition:    
+            condition:
               - binary_sensor.is_on: toggle
             then:
               - switch.turn_on: solenoid
     on_release:
       then:
-        - delay: 500ms   
+        - delay: 500ms
         - if:
-            condition:    
+            condition:
               - binary_sensor.is_off: toggle
             then:
               - switch.turn_off: solenoid
-        
-
 
 status_led:
   pin:
     number: GPIO2
     inverted: False
-    

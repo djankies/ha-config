@@ -25,6 +25,7 @@ Home Assistant follows a modular configuration approach with broken-out YAML fil
 ### ESPHome Devices
 
 The `esphome/` directory contains firmware configurations for ESP32/ESP8266 microcontroller-based devices:
+
 - **garage-door-opener.yaml**: ESP8266-based garage door controller
 - **water-softener-salt-level.yaml**: Water softener monitoring
 - **jumpscare-head.yaml**: Halloween decoration controller
@@ -37,6 +38,7 @@ ESPHome configs use secrets from `esphome/secrets.yaml` for WiFi credentials and
 ### Custom Components
 
 Located in `custom_components/`, these extend Home Assistant functionality:
+
 - **hacs**: Home Assistant Community Store for managing custom integrations
 - **tryfi**: Integration for TryFi pet tracker devices
 - **watchman**: Monitors for missing or broken entities/services
@@ -55,6 +57,7 @@ Located in `custom_components/`, these extend Home Assistant functionality:
 ### Template Entities
 
 The main configuration defines several template platforms:
+
 - **Lock template**: Virtual deadbolt lock (input_boolean wrapper)
 - **Fan template**: Living room fan with speed control
 - **Cover templates**:
@@ -64,6 +67,7 @@ The main configuration defines several template platforms:
 ### Blueprints
 
 Located in `blueprints/`, these provide reusable automation/script patterns:
+
 - `automation/homeassistant/motion_light.yaml`: Motion-activated lighting
 - `automation/homeassistant/notify_leaving_zone.yaml`: Zone departure notifications
 - `automation/Daniel/bathroom_fan.yaml`: Bathroom fan automation
@@ -84,12 +88,14 @@ Sensitive data (passwords, API keys, tokens) MUST be stored in `secrets.yaml` (g
 ### Include Directives
 
 The main configuration uses include directives:
+
 - `!include filename.yaml`: Include entire file
 - `!include_dir_merge_named dirname`: Merge all YAML files in directory as named keys
 
 ### Script Effects
 
 Multiple scripts implement theatrical lighting effects:
+
 - Flicker effects for multiple light zones (porch, landscape, garage, chandelier)
 - Fog machine control with timing
 - Strobe light effects
@@ -99,6 +105,7 @@ Multiple scripts implement theatrical lighting effects:
 ### iOS Integration
 
 The configuration defines iOS actions for quick access (long-press home icon):
+
 - `unlock_front_door`: Front door unlock
 - `open_garage`: Garage door control
 
@@ -107,6 +114,7 @@ The configuration defines iOS actions for quick access (long-press home icon):
 ### Checking Configuration
 
 Use Home Assistant's built-in configuration check before reloading:
+
 ```bash
 ha core check
 ```
@@ -114,11 +122,13 @@ ha core check
 ### Reloading Configuration
 
 After making changes to YAML files:
+
 ```bash
 ha core restart
 ```
 
 Or reload specific components without restart:
+
 - Automations: Developer Tools → YAML → Automations
 - Scripts: Developer Tools → YAML → Scripts
 - Themes: Developer Tools → YAML → Themes
@@ -126,6 +136,7 @@ Or reload specific components without restart:
 ### ESPHome Device Management
 
 To compile and upload ESPHome firmware:
+
 ```bash
 esphome compile esphome/device-name.yaml
 esphome upload esphome/device-name.yaml
@@ -136,6 +147,7 @@ For OTA updates, devices must be on the network with their API encryption keys c
 ### Working with Templates
 
 Home Assistant uses Jinja2 templating. Common patterns:
+
 - State access: `{{ states('entity_id') }}`
 - Attribute access: `{{ state_attr('entity_id', 'attribute') }}`
 - Conditionals: `{% if condition %}...{% endif %}`
@@ -144,6 +156,7 @@ Home Assistant uses Jinja2 templating. Common patterns:
 ### Automation Development
 
 When creating/modifying automations:
+
 1. Use unique `alias` for human-readable names
 2. Include `mode` (single, restart, queued, parallel) to control concurrent execution
 3. Test triggers in Developer Tools → Events before deploying

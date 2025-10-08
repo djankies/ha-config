@@ -47,4 +47,3 @@ switch:
       - button.press: button1
     turn_off_action:
       - button.press: button1
-

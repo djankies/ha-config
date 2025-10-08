@@ -47,7 +47,7 @@ Perform intelligent commit creation by following these steps:
    - Stage and commit each logical group
    - Validate each commit maintains repository integrity
    - Provide summary of created commits
-</task>
+     </task>
 
 <constraints>
 - Each commit MUST be atomic and represent a single logical change
@@ -77,7 +77,7 @@ Provide a structured commit plan including:
 
 - Commit 1: "misc updates" (too vague, mixed changes)
 - Commit 2: "fix tests and add feature and update docs" (not atomic)
-</examples>
+  </examples>
 
 **Validation Commands:**
 You MUST run these validation commands after commit creation:
@@ -91,7 +91,7 @@ You MUST run these validation commands after commit creation:
 - `/commit` - Analyze all changes and create commits
 - `/commit src/` - Focus on changes in src directory
 - `/commit --interactive` - Review commit groups before execution
-</commentary>
+  </commentary>
 
 Think step-by-step through the change analysis and commit grouping process.
 

@@ -1,5 +1,3 @@
-
-
 #- platform: template
 #    stairs_entry_chandelier:
 #      friendly_name: "Stairs & Entry Chandelier"
@@ -10,4 +8,4 @@
 #      turn_off:
 #        service: switch.turn_off
 #        entity_id: switch.stairs_entry_chandelier
-#  
+#
