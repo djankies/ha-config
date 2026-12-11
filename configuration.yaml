@@ -1,6 +1,4 @@
 # include broken out configs
-light: !include lights.yaml
-
 sensor: !include sensors.yaml
 
 group: !include groups.yaml
