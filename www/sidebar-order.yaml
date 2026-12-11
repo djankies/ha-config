@@ -1,0 +1,45 @@
+title: Home
+order:
+  - item: Overview
+    name: Control Panel
+  - item: Tutorial
+    hide: false
+  - item: Energy
+    hide: true
+  - item: History
+    hide: true
+  - item: Map
+    hide: true
+  - item: Calendar
+    hide: true
+  - item: Media
+    hide: true
+  - item: Logbook
+    hide: true
+  - item: Rachio
+    hide: true
+  - item: Automation Control
+    hide: false
+exceptions:
+  - user: 'djankies'
+    order:
+      - item: Overview
+        name: Control Panel
+      - item: Automation Control
+        hide: true
+      - item: Admin
+      - item: Tutorial
+        hide: true
+      - item: Energy
+        hide: true
+      - item: History
+        hide: true
+      - item: Map
+        hide: true
+      - item: Calendar
+        hide: true
+      - item: Media
+        hide: false
+      - item: Logbook
+        hide: false
+

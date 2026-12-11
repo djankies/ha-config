@@ -1,0 +1,67 @@
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "[yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "prettier.requireConfig": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/*.db": true,
+    "**/*.db-shm": true,
+    "**/*.db-wal": true,
+    "**/*.log": true,
+    "**/*.log.*": true,
+    "**/node_modules": true,
+    "**/.pnpm-store": true,
+    "**/pnpm-lock.yaml": true,
+    "**/package-lock.json": true,
+    "**/yarn.lock": true,
+    "**/.cache": true,
+    "**/deps": true,
+    "**/tts": true,
+    "**/image": true,
+    "**/.storage": true,
+    "**/.cloud": true,
+    "**/.HA_VERSION": true,
+    "**/.ha_run.lock": true,
+    "**/.ip_authenticated.yaml": true,
+    "**/go2rtc-*": true,
+    "**/lutron_caseta-*.pem": true,
+    "**/*.ttf": true,
+    "**/*.woff": true,
+    "**/*.woff2": true,
+    "**/*.eot": true,
+    "**/*.jpg": true,
+    "**/*.jpeg": true,
+    "**/*.png": true,
+    "**/*.gif": true,
+    "**/*.webp": true,
+    "**/*.ico": true,
+    "**/watchman_report.txt": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/pnpm-lock.yaml": true,
+    "**/__pycache__": true,
+    "**/*.db": true,
+    "**/*.log": true,
+    "**/deps": true,
+    "**/tts": true,
+    "**/image": true,
+    "**/.storage": true
+  }
+}

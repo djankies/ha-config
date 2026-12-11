@@ -1,0 +1,149 @@
+esphome:
+  name: ghost-trigger
+  friendly_name: Ghost Trigger Controller
+  comment: Home Assistant interface for ghost motor controller
+
+esp32:
+  board: lolin_s2_mini
+  variant: esp32s2
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  fast_connect: true
+
+  ap:
+    ssid: 'Scare-Trigger'
+    password: !secret wifi_password
+
+captive_portal:
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: "mIT+nRBzQ8dpaIbr9rJ0Qz1DMkAYncY200cBDVGtjBI="
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+web_server:
+  port: 80
+
+globals:
+  - id: last_trigger_time
+    type: unsigned long
+    restore_value: no
+    initial_value: '0'
+
+output:
+  - platform: gpio
+    pin:
+      number: GPIO18
+      inverted: true
+    id: trigger_output
+
+  - platform: gpio
+    pin: GPIO15
+    id: status_led_output
+
+switch:
+  - platform: output
+    name: 'Trigger Motor Controller'
+    id: trigger_switch
+    output: trigger_output
+    icon: 'mdi:ghost'
+    restore_mode: ALWAYS_OFF
+    internal: true
+
+  - platform: template
+    name: 'Enable Auto Trigger'
+    id: auto_trigger_enabled
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    icon: 'mdi:auto-fix'
+
+button:
+  - platform: template
+    name: 'Manual Trigger Scare'
+    id: manual_trigger_button
+    icon: 'mdi:ghost'
+    on_press:
+      - script.execute: trigger_scare_sequence
+
+sensor:
+  - platform: template
+    name: 'Time Until Ready'
+    id: time_until_ready
+    unit_of_measurement: 's'
+    icon: 'mdi:timer-sand'
+    update_interval: 1s
+    lambda: |-
+      unsigned long current_time = millis();
+      unsigned long time_since_last = (current_time - id(last_trigger_time)) / 1000;
+      int timeout = 10;
+      if (time_since_last >= timeout) {
+        return 0;
+      } else {
+        return timeout - time_since_last;
+      }
+
+  - platform: wifi_signal
+    name: 'WiFi Signal'
+    update_interval: 60s
+
+  - platform: uptime
+    name: 'Uptime'
+
+binary_sensor:
+  - platform: status
+    name: 'Status'
+
+  - platform: gpio
+    pin:
+      number: GPIO16
+      mode: INPUT_PULLUP
+      inverted: true
+    name: 'Physical Trigger Button'
+    id: physical_trigger
+    filters:
+      - delayed_on: 50ms
+    on_press:
+      - if:
+          condition:
+            switch.is_on: auto_trigger_enabled
+          then:
+            - script.execute: trigger_scare_sequence
+
+light:
+  - platform: binary
+    name: 'Status LED'
+    output: status_led_output
+    id: status_led
+    restore_mode: ALWAYS_OFF
+
+script:
+  - id: trigger_scare_sequence
+    mode: single
+    then:
+      - lambda: |-
+          unsigned long current_time = millis();
+          unsigned long time_since_last = (current_time - id(last_trigger_time)) / 1000;
+          if (time_since_last >= 10) {
+            ESP_LOGI("trigger", "Sending trigger pulse to motor controller");
+            id(last_trigger_time) = current_time;
+          } else {
+            ESP_LOGW("trigger", "Timeout not expired. %d seconds remaining.", 10 - (int)time_since_last);
+            return;
+          }
+      - light.turn_on: status_led
+      - switch.turn_on: trigger_switch
+      - delay: 500ms
+      - switch.turn_off: trigger_switch
+      - light.turn_off: status_led
+      - logger.log: 'Trigger pulse sent'

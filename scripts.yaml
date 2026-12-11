@@ -1,758 +1,761 @@
 patio_fan_on:
   sequence:
-    - condition: numeric_state
-      entity_id: sensor.lumi_lumi_weather_temperature
-      above: 76
-    - device_id: 8916b0ac7a037d4f4cad626afc323d4d
-      domain: fan
-      entity_id: fan.patio_fan
-      type: turn_on
+  - condition: numeric_state
+    entity_id: sensor.lumi_lumi_weather_temperature
+    above: 76
+  - device_id: 8916b0ac7a037d4f4cad626afc323d4d
+    domain: fan
+    entity_id: fan.patio_fan
+    type: turn_on
   mode: single
   alias: Patio Fan On
-"1634390570634":
+'1634390570634':
   sequence:
-    - condition: time
-      after: "18:00:00"
-      before: 06:00:00
-      weekday:
-        - mon
-        - tue
-        - wed
-        - thu
-        - fri
-        - sat
-        - sun
-    - type: turn_on
-      device_id: 5b28e23dd5fc5ab69284e1eda864ada5
-      entity_id: light.patio_string_lights
-      domain: light
-    - type: turn_on
-      device_id: 8916b0ac7a037d4f4cad626afc323d4d
-      entity_id: light.patio_fan
-      domain: light
+  - condition: time
+    after: '18:00:00'
+    before: 06:00:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+    - sun
+  - type: turn_on
+    device_id: 5b28e23dd5fc5ab69284e1eda864ada5
+    entity_id: light.patio_string_lights
+    domain: light
+  - type: turn_on
+    device_id: 8916b0ac7a037d4f4cad626afc323d4d
+    entity_id: light.patio_fan
+    domain: light
   mode: single
   alias: Patio Lights
 living_area_brighter:
   alias: Living Area Brighter
   sequence:
-    - service: light.turn_on
-      data:
-        brightness_step_pct: 18
-        transition: 0
-      target:
-        entity_id:
-          - light.living_room_ceiling_lights
-          - light.kitchen_main_lights
-    - service: light.turn_on
-      data:
-        brightness_step_pct: 6
-        transition: 4
-      target:
-        entity_id:
-          - light.living_room_floor_lamp
-          - light.living_room_tv_backlight
-          - light.dining_room_chandelier
-          - light.kitchen_kitchen_under_cabinet_lights
-          - light.kitchen_island_pendants
+  - service: light.turn_on
+    data:
+      brightness_step_pct: 18
+      transition: 0
+    target:
+      entity_id:
+      - light.living_room_ceiling_lights
+      - light.kitchen_main_lights
+  - service: light.turn_on
+    data:
+      brightness_step_pct: 6
+      transition: 4
+    target:
+      entity_id:
+      - light.living_room_floor_lamp
+      - light.living_room_tv_backlight
+      - light.dining_room_chandelier
+      - light.kitchen_kitchen_under_cabinet_lights
+      - light.kitchen_island_pendants
   mode: single
 living_area_dimmer:
   alias: Living Area Dimmer
   sequence:
-    - condition: and
-      conditions:
-        - condition: numeric_state
-          entity_id: light.kitchen_main_lights
-          below: "255"
-          attribute: brightness
-        - condition: numeric_state
-          entity_id: light.living_room_ceiling_lights
-          attribute: brightness
-          below: "255"
-    - service: light.turn_on
-      data:
-        brightness_step_pct: -18
-        transition: 2
-      target:
-        entity_id:
-          - light.living_room_ceiling_lights
-          - light.kitchen_main_lights
-    - service: light.turn_on
-      data:
-        brightness_step_pct: -6
-        transition: 2
-      target:
-        entity_id:
-          - light.living_room_floor_lamp
-          - light.living_room_tv_backlight
-          - light.dining_room_chandelier
-          - light.kitchen_kitchen_under_cabinet_lights
-          - light.kitchen_island_pendants
+  - condition: and
+    conditions:
+    - condition: numeric_state
+      entity_id: light.kitchen_main_lights
+      below: '255'
+      attribute: brightness
+    - condition: numeric_state
+      entity_id: light.living_room_ceiling_lights
+      attribute: brightness
+      below: '255'
+  - service: light.turn_on
+    data:
+      brightness_step_pct: -18
+      transition: 2
+    target:
+      entity_id:
+      - light.living_room_ceiling_lights
+      - light.kitchen_main_lights
+  - service: light.turn_on
+    data:
+      brightness_step_pct: -6
+      transition: 2
+    target:
+      entity_id:
+      - light.living_room_floor_lamp
+      - light.living_room_tv_backlight
+      - light.dining_room_chandelier
+      - light.kitchen_kitchen_under_cabinet_lights
+      - light.kitchen_island_pendants
   mode: single
-"1636894080831":
+'1636894080831':
   alias: Apple TV Disable Automation
   sequence:
-    - service: notify.residents
+  - service: notify.residents
+    data:
+      title: Living Room Apple TV Turned on
+      message: Long press to disable the light automation for 1 hour
       data:
-        title: Living Room Apple TV Turned on
-        message: Long press to disable the light automation for 1 hour
-        data:
-          tag: apple-tv-automation
-          actions:
-            - action: DISABLE_TV_AUTOMATION
-              title: Disable light automation for 1 hour
-              icon: sfsymbols:lightbulb.slash
-    - wait_for_trigger:
-        - platform: event
-          event_type: mobile_app_notification_action
-          event_data:
-            action: DISABLE_TV_AUTOMATION
-      continue_on_timeout: false
-    - service: automation.turn_off
-      target:
-        entity_id: automation.new_automation_9
-    - delay:
-        hours: 1
-        minutes: 0
-        seconds: 0
-        milliseconds: 0
-    - service: automation.turn_on
-      target:
-        entity_id: automation.new_automation_9
+        tag: apple-tv-automation
+        actions:
+        - action: DISABLE_TV_AUTOMATION
+          title: Disable light automation for 1 hour
+          icon: sfsymbols:lightbulb.slash
+  - wait_for_trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: DISABLE_TV_AUTOMATION
+    continue_on_timeout: false
+  - service: automation.turn_off
+    target:
+      entity_id: automation.new_automation_9
+  - delay:
+      hours: 1
+      minutes: 0
+      seconds: 0
+      milliseconds: 0
+  - service: automation.turn_on
+    target:
+      entity_id: automation.new_automation_9
   mode: single
 reset_tutorial:
   alias: Reset Tutorial
   sequence:
-    - service: light.turn_on
-      data:
-        brightness: 255
-      target:
-        entity_id:
-          - light.dining_room_chandelier
-          - light.living_room_tv_backlight
-    - type: turn_off
-      device_id: 6c924efb38913f1b579d735ae7bdc72f
-      entity_id: remote.living_room_roku
-      domain: remote
-    - service: input_boolean.turn_on
-      data: {}
-      target:
-        entity_id: input_boolean.stair_closet_door_tutorial
+  - service: light.turn_on
+    data:
+      brightness: 255
+    target:
+      entity_id:
+      - light.dining_room_chandelier
+      - light.living_room_tv_backlight
+  - type: turn_off
+    device_id: 6c924efb38913f1b579d735ae7bdc72f
+    entity_id: remote.living_room_roku
+    domain: remote
+  - service: input_boolean.turn_on
+    data: {}
+    target:
+      entity_id: input_boolean.stair_closet_door_tutorial
   mode: single
 upstairs_vacuum_toggle:
   alias: Upstairs Vacuum Toggle
   sequence:
-    - choose:
-        - conditions:
-            - condition: state
-              entity_id: vacuum.upstairs
-              state: cleaning
-          sequence:
-            - service: vacuum.stop
-              data: {}
-              target:
-                entity_id: vacuum.upstairs
-        - conditions:
-            - condition: not
-              conditions:
-                - condition: state
-                  state: cleaning
-                  entity_id: vacuum.upstairs
-          sequence:
-            - service: vacuum.start
-              data: {}
-              target:
-                entity_id: vacuum.upstairs
-      default: []
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: vacuum.upstairs
+        state: cleaning
+      sequence:
+      - service: vacuum.stop
+        data: {}
+        target:
+          entity_id: vacuum.upstairs
+    - conditions:
+      - condition: not
+        conditions:
+        - condition: state
+          state: cleaning
+          entity_id: vacuum.upstairs
+      sequence:
+      - service: vacuum.start
+        data: {}
+        target:
+          entity_id: vacuum.upstairs
+    default: []
   mode: single
 reload_watchman:
   alias: Reload Watchman
   sequence:
-    - service: homeassistant.reload_core_config
-      data: {}
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 10
-        milliseconds: 0
-    - service: watchman.report
-      data: {}
+  - service: homeassistant.reload_core_config
+    data: {}
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 10
+      milliseconds: 0
+  - service: watchman.report
+    data: {}
   mode: single
 halloween_fog:
   alias: Fog Effect
   sequence:
-    - type: turn_on
-      device_id: 40202cf84c5f4c374434b18bc93fb4b0
-      entity_id: fan.fog_machine_fog
-      domain: fan
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: "{{ states('input_number.fog_amount') }}"
-        milliseconds: 0
-    - type: turn_off
-      device_id: 40202cf84c5f4c374434b18bc93fb4b0
-      entity_id: fan.fog_machine_fog
-      domain: fan
-    - type: turn_off
-      device_id: 40202cf84c5f4c374434b18bc93fb4b0
-      entity_id: fan.fog_machine_fog
-      domain: fan
-    - type: turn_off
-      device_id: 40202cf84c5f4c374434b18bc93fb4b0
-      entity_id: fan.fog_machine_fog
-      domain: fan
+  - type: turn_on
+    device_id: 40202cf84c5f4c374434b18bc93fb4b0
+    entity_id: fan.fog_machine_fog
+    domain: fan
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: '{{ states(''input_number.fog_amount'') }}'
+      milliseconds: 0
+  - type: turn_off
+    device_id: 40202cf84c5f4c374434b18bc93fb4b0
+    entity_id: fan.fog_machine_fog
+    domain: fan
+  - type: turn_off
+    device_id: 40202cf84c5f4c374434b18bc93fb4b0
+    entity_id: fan.fog_machine_fog
+    domain: fan
+  - type: turn_off
+    device_id: 40202cf84c5f4c374434b18bc93fb4b0
+    entity_id: fan.fog_machine_fog
+    domain: fan
   mode: single
   icon: ios:cloud-fog
 halloween_strobe:
   alias: Strobe Effect
   sequence:
-    - service: switch.turn_on
-      data: {}
-      target:
-        entity_id: switch.sonoff_s40lite_1_switch
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: "{{ states('input_number.strobe_amount') }}"
-        milliseconds: 0
-    - service: switch.turn_off
-      data: {}
-      target:
-        entity_id: switch.sonoff_s40lite_1_switch
+  - data: {}
+    action: switch.turn_on
+    target:
+      entity_id: switch.sonoff_outlet_1_on_off
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: '{{ states(''input_number.strobe_amount'') }}'
+      milliseconds: 0
+  - data: {}
+    action: switch.turn_off
+    target:
+      entity_id: switch.sonoff_outlet_1_on_off
   mode: single
   icon: mdi:flash
 flicker_lights:
   alias: Flicker Porch light
   sequence:
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 700
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 700
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 2
-        milliseconds: 500
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 300
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 300
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - type: toggle
-      device_id: a9e9035190998c843bded85177efd68e
-      entity_id: light.front_porch_ceiling_light
-      domain: light
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 700
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 700
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 2
+      milliseconds: 500
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 300
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 300
+  - type: toggle
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: light.front_porch_ceiling_light
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - type: turn_off
+    device_id: a9e9035190998c843bded85177efd68e
+    entity_id: e1b3aa6c487030ca608b930861e8d081
+    domain: light
   mode: single
+  description: ''
 flicker_landscape_lights:
   alias: Flicker Landscape Lights
   sequence:
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 700
-    - type: toggle
-      device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
-      entity_id: light.landscape_lights_2
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 700
-    - type: toggle
-      device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
-      entity_id: light.landscape_lights_2
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 200
-    - type: toggle
-      device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
-      entity_id: light.landscape_lights_2
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 500
-    - type: toggle
-      device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
-      entity_id: light.landscape_lights_2
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 200
-    - type: toggle
-      device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
-      entity_id: light.landscape_lights_2
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 700
-    - type: toggle
-      device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
-      entity_id: light.landscape_lights_2
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 200
-    - type: toggle
-      device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
-      entity_id: light.landscape_lights_2
-      domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 700
+  - type: toggle
+    device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
+    entity_id: light.landscape_lights_2
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 700
+  - type: toggle
+    device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
+    entity_id: light.landscape_lights_2
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 200
+  - type: toggle
+    device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
+    entity_id: light.landscape_lights_2
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - type: toggle
+    device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
+    entity_id: light.landscape_lights_2
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 200
+  - type: toggle
+    device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
+    entity_id: light.landscape_lights_2
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 700
+  - type: toggle
+    device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
+    entity_id: light.landscape_lights_2
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 200
+  - type: toggle
+    device_id: 1fc53ccd35717c7c9483e0a2aa9168b4
+    entity_id: light.landscape_lights_2
+    domain: light
   mode: single
 flicker_garage_carriage_lights:
   alias: Flicker Garage Carriage Lights
   sequence:
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 600
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 800
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 200
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 800
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 600
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 800
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 200
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 800
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
   mode: single
 sound_effect:
   alias: Sound Effect 2
   sequence:
-    - service: media_player.volume_set
-      data:
-        volume_level: "{{ states('input_number.sound_effect_volume') }}"
-      target:
-        entity_id: media_player.hs8s
-    - service: media_player.play_media
-      target:
-        entity_id: media_player.hs8s
-      data:
-        media_content_id: x-sonos-http:librarytrack%3ai.MoxqAPKIAMQW6r.mp3?sid=204&flags=8232&sn=2
-        media_content_type: music
+  - service: media_player.volume_set
+    data:
+      volume_level: '{{ states(''input_number.sound_effect_volume'') }}'
+    target:
+      entity_id: media_player.hs8s
+  - service: media_player.play_media
+    target:
+      entity_id: media_player.hs8s
+    data:
+      media_content_id: x-sonos-http:librarytrack%3ai.MoxqAPKIAMQW6r.mp3?sid=204&flags=8232&sn=2
+      media_content_type: music
   mode: single
   icon: si:audiomack
 flicker_all_lights:
   alias: Flicker All Lights
   sequence:
-    - service: script.turn_on
-      data: {}
-      target:
-        entity_id:
-          - script.flicker_lights
-          - script.flicker_landscape_lights
-          - script.flicker_garage_carriage_lights
-          - script.flicker_chandelier_effect
+  - service: script.turn_on
+    data: {}
+    target:
+      entity_id:
+      - script.flicker_lights
+      - script.flicker_landscape_lights
+      - script.flicker_garage_carriage_lights
+      - script.flicker_chandelier_effect
   mode: single
   icon: mdi:lightbulb-group
 strobe_effect_duplicate:
   alias: Fog Strobe Effect
   sequence:
-    - service: light.turn_on
-      data: {}
-      target:
-        entity_id: light.fog_machine
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: "{{ states('input_number.strobe_amount') }}"
-        milliseconds: 0
-    - service: light.turn_off
-      data: {}
-      target:
-        entity_id: light.fog_machine
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 1
-        milliseconds: 0
-    - service: light.turn_off
-      data: {}
-      target:
-        entity_id: light.fog_machine
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 1
-        milliseconds: 0
-    - service: light.turn_off
-      data: {}
-      target:
-        entity_id: light.fog_machine
+  - service: light.turn_on
+    data: {}
+    target:
+      entity_id: light.fog_machine
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: '{{ states(''input_number.strobe_amount'') }}'
+      milliseconds: 0
+  - service: light.turn_off
+    data: {}
+    target:
+      entity_id: light.fog_machine
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 1
+      milliseconds: 0
+  - service: light.turn_off
+    data: {}
+    target:
+      entity_id: light.fog_machine
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 1
+      milliseconds: 0
+  - service: light.turn_off
+    data: {}
+    target:
+      entity_id: light.fog_machine
   mode: single
   icon: mdi:flash
 lights_out_effect:
   alias: Lights On Effect
   sequence:
-    - service: light.turn_on
-      data: {}
-      target:
-        entity_id:
-          - light.front_porch_ceiling_light
-          - light.landscape_lights_2
-          - light.garage_carriage_lights
-      enabled: false
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 50
-      enabled: false
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-      enabled: false
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 50
-      enabled: false
-    - type: toggle
-      device_id: 49221ac94957553f3c529ed16977f8b5
-      entity_id: light.garage_carriage_lights
-      domain: light
-      enabled: false
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 50
-      enabled: false
-    - service: script.flicker_all_lights
-      data: {}
-    - service: light.turn_on
-      data:
-        brightness_pct: 100
-        transition: 40
-      target:
-        entity_id:
-          - light.living_room_lights
-          - light.dining_room_chandelier
-          - light.kitchen_lights
-          - light.alcove_ceiling_light
-          - light.loft_lights
-          - light.garage_entry_ceiling_light
-          - light.stairs_entry_ceiling_lights
+  - data: {}
+    target:
+      entity_id:
+      - light.front_porch_ceiling_light
+      - light.landscape_lights_2
+      - light.garage_carriage_lights
+    enabled: false
+    action: light.turn_on
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 50
+    enabled: false
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+    enabled: false
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 50
+    enabled: false
+  - type: toggle
+    device_id: 49221ac94957553f3c529ed16977f8b5
+    entity_id: light.garage_carriage_lights
+    domain: light
+    enabled: false
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 50
+    enabled: false
+  - data: {}
+    action: script.flicker_all_lights
+  - data:
+      brightness_pct: 100
+      transition: 40
+    target:
+      entity_id:
+      - light.living_room_lights
+      - light.dining_room_chandelier
+      - light.kitchen_lights
+      - light.alcove_ceiling_light
+      - light.loft_lights
+      - light.garage_entry_ceiling_light
+      - light.stairs_entry_ceiling_lights
+      - light.front_porch_ceiling_light
+    action: light.turn_on
   mode: single
 lights_off_effect:
   alias: Lights Off Effect
   sequence:
-    - service: light.turn_off
-      target:
-        entity_id:
-          - light.living_room_lights
-          - light.dining_room_chandelier
-          - light.kitchen_lights
-          - light.alcove_ceiling_light
-          - light.loft_lights
-          - light.garage_entry_ceiling_light
-          - light.stairs_entry_ceiling_lights
-      data: {}
+  - service: light.turn_off
+    target:
+      entity_id:
+      - light.living_room_lights
+      - light.dining_room_chandelier
+      - light.kitchen_lights
+      - light.alcove_ceiling_light
+      - light.loft_lights
+      - light.garage_entry_ceiling_light
+      - light.stairs_entry_ceiling_lights
+    data: {}
   mode: single
 flicker_chandelier_effect:
   alias: Flicker Chandelier Effect
   sequence:
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 750
-    - service: light.toggle
-      data: {}
-      target:
-        entity_id: light.stairs_entry_chandelier
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 70
-    - service: light.toggle
-      data: {}
-      target:
-        entity_id: light.stairs_entry_chandelier
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 200
-    - service: light.toggle
-      data: {}
-      target:
-        entity_id: light.stairs_entry_chandelier
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - service: light.toggle
-      data: {}
-      target:
-        entity_id: light.stairs_entry_chandelier
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 0
-        milliseconds: 100
-    - service: light.toggle
-      data: {}
-      target:
-        entity_id: light.stairs_entry_chandelier
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 750
+  - service: light.toggle
+    data: {}
+    target:
+      entity_id: light.stairs_entry_chandelier
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 70
+  - service: light.toggle
+    data: {}
+    target:
+      entity_id: light.stairs_entry_chandelier
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 200
+  - service: light.toggle
+    data: {}
+    target:
+      entity_id: light.stairs_entry_chandelier
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - service: light.toggle
+    data: {}
+    target:
+      entity_id: light.stairs_entry_chandelier
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 100
+  - service: light.toggle
+    data: {}
+    target:
+      entity_id: light.stairs_entry_chandelier
   mode: single
 reset_flicker_lights:
   alias: Reset Flicker Lights
   sequence:
-    - service: light.turn_on
-      data: {}
-      target:
-        entity_id:
-          - light.landscape_lights_2
-          - light.front_porch_ceiling_light
-          - light.garage_carriage_lights
-          - light.stairs_entry_chandelier
+  - service: light.turn_on
+    data: {}
+    target:
+      entity_id:
+      - light.landscape_lights_2
+      - light.front_porch_ceiling_light
+      - light.garage_carriage_lights
+      - light.stairs_entry_chandelier
   mode: single
 set_strobe_effect:
   alias: Set Fog Strobe Effect
   sequence:
-    - service: light.turn_on
-      data: {}
-      target:
-        entity_id: light.fog_machine
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 1
-        milliseconds: 500
-    - type: toggle
-      device_id: eeda668d455b47c9d8dfd99247e0fdf4
-      entity_id: switch.set_strobe
-      domain: switch
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 1
-        milliseconds: 500
-    - service: light.turn_off
-      data: {}
-      target:
-        entity_id: light.fog_machine
+  - service: light.turn_on
+    data: {}
+    target:
+      entity_id: light.fog_machine
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 1
+      milliseconds: 500
+  - type: toggle
+    device_id: eeda668d455b47c9d8dfd99247e0fdf4
+    entity_id: switch.set_strobe
+    domain: switch
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 1
+      milliseconds: 500
+  - service: light.turn_off
+    data: {}
+    target:
+      entity_id: light.fog_machine
   mode: single
 sound_effect_1:
   alias: Sound Effect 1
   sequence:
-    - service: media_player.volume_set
-      data:
-        volume_level: "{{ states('input_number.sound_effect_1_volume') }}"
-      target:
-        entity_id: media_player.hs8s
-    - service: media_player.play_media
-      data:
-        media_content_id: x-sonos-http:librarytrack%3ai.2P05VkXHB34oL5.mp4?sid=204&flags=8232&sn=2
-        media_content_type: music
-      target:
-        entity_id: media_player.hs8s
+  - service: media_player.volume_set
+    data:
+      volume_level: '{{ states(''input_number.sound_effect_1_volume'') }}'
+    target:
+      entity_id: media_player.hs8s
+  - service: media_player.play_media
+    data:
+      media_content_id: x-sonos-http:librarytrack%3ai.2P05VkXHB34oL5.mp4?sid=204&flags=8232&sn=2
+      media_content_type: music
+    target:
+      entity_id: media_player.hs8s
   mode: single
 pop_up_head_fx:
   alias: Pop Up Head FX
   sequence:
-    - service: switch.turn_on
-      data: {}
-      target:
-        entity_id: switch.jumpscare_head_2_head
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 3
-        milliseconds: 0
-    - service: switch.turn_off
-      data: {}
-      target:
-        entity_id: switch.jumpscare_head_2_head
+  - data: {}
+    action: switch.turn_on
+    target:
+      entity_id: switch.popup_head_trigger
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 3
+      milliseconds: 0
+  - data: {}
+    action: switch.turn_off
+    target:
+      entity_id: switch.popup_head_trigger
   mode: single
+  description: ''
 ghost:
   alias: Ghost
   sequence:
-    - service: button.press
-      data: {}
-      target:
-        entity_id: button.master_controller_trigger
-    - service: switch.turn_on
-      data: {}
-      target:
-        entity_id: switch.sonoff_s40lite_2_switch
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 2
-        milliseconds: 0
-    - service: switch.turn_off
-      data: {}
-      target:
-        entity_id: switch.sonoff_s40lite_2_switch
+  - data: {}
+    action: button.press
+    target:
+      entity_id: button.ghost_trigger_manual_trigger_scare
+  - data: {}
+    target:
+      entity_id: switch.sonoff_s40lite_2_switch
+    action: switch.turn_on
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 2
+      milliseconds: 0
+  - data: {}
+    target:
+      entity_id: switch.sonoff_s40lite_2_switch
+    action: switch.turn_off
   mode: single
   icon: mdi:ghost
 garage_position:
   alias: Garage close position
   sequence:
-    - repeat:
-        sequence:
-          - service: input_number.decrement
-            data: {}
-            target:
-              entity_id: input_number.garage_position
-          - delay:
-              hours: 0
-              minutes: 0
-              seconds: 1
-              milliseconds: 500
-        count: 10
+  - repeat:
+      sequence:
+      - service: input_number.decrement
+        data: {}
+        target:
+          entity_id: input_number.garage_position
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 1
+          milliseconds: 500
+      count: 10
   mode: single
 garage_open_position:
   alias: Garage open position
   sequence:
-    - repeat:
-        sequence:
-          - service: input_number.increment
-            data: {}
-            target:
-              entity_id: input_number.garage_position
-          - delay:
-              hours: 0
-              minutes: 0
-              seconds: 1
-              milliseconds: 500
-        count: 10
+  - repeat:
+      sequence:
+      - service: input_number.increment
+        data: {}
+        target:
+          entity_id: input_number.garage_position
+      - delay:
+          hours: 0
+          minutes: 0
+          seconds: 1
+          milliseconds: 500
+      count: 10
   mode: single
