@@ -31,10 +31,10 @@ ios:
 plant:
   fiddle_leaf_fig:
     sensors:
-      moisture: sensor.ble_moisture_soil_quality_meter
-      temperature: sensor.ble_temperature_soil_quality_meter
-      conductivity: sensor.ble_conductivity_soil_quality_meter
-      brightness: sensor.ble_illuminance_soil_quality_meter
+      moisture: sensor.flower_care_moisture
+      temperature: sensor.flower_care_temperature
+      conductivity: sensor.flower_care_conductivity
+      brightness: sensor.flower_care_illuminance
 
 # logger
 logger:
@@ -64,28 +64,28 @@ fan:
       living_room_fan_template:
         friendly_name: "Living Room Fan"
         value_template: "{{states('fan.living_room_fan')}}"
-        percentage_template: "{{state_attr('fan.living_room_fan_speed','percentage') | int(0)}}"
+        percentage_template: "{{state_attr('fan.living_room_fan_2','percentage') | int(0)}}"
         turn_on:
           service: fan.turn_on
           entity_id:
             - fan.living_room_fan
-            - fan.living_room_fan_speed
+            - fan.living_room_fan_2
         turn_off:
           service: fan.turn_off
           entity_id:
             - fan.living_room_fan
-            - fan.living_room_fan_speed
+            - fan.living_room_fan_2
         set_percentage:
           service: fan.set_percentage
           data:
             percentage: "{{percentage}}"
           target:
-            entity_id: fan.living_room_fan_speed
-        direction_template: "{{state_attr('fan.living_room_fan_speed','direction') | default('forward')}}"
+            entity_id: fan.living_room_fan_2
+        direction_template: "{{state_attr('fan.living_room_fan_2','direction') | default('forward')}}"
         set_direction:
           service: fan.set_direction
           target:
-            entity_id: fan.living_room_fan_speed
+            entity_id: fan.living_room_fan_2
           data:
             direction: "{{direction}}"
 

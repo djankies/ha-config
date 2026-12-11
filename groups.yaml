@@ -28,5 +28,5 @@ entry_doors:
 strobe_lights:
   name: Strobe Lights
   entities:
-    - light.fog_machine_light
+    - light.fog_machine
     - light.office_lamp_control

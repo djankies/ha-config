@@ -50,7 +50,7 @@ living_area_brighter:
     target:
       entity_id:
       - light.living_room_floor_lamp
-      - light.living_room_tv_backlight
+      - light.tv_backlight
       - light.dining_room_chandelier
       - light.kitchen_kitchen_under_cabinet_lights
       - light.kitchen_island_pendants
@@ -83,7 +83,7 @@ living_area_dimmer:
     target:
       entity_id:
       - light.living_room_floor_lamp
-      - light.living_room_tv_backlight
+      - light.tv_backlight
       - light.dining_room_chandelier
       - light.kitchen_kitchen_under_cabinet_lights
       - light.kitchen_island_pendants
@@ -128,7 +128,7 @@ reset_tutorial:
     target:
       entity_id:
       - light.dining_room_chandelier
-      - light.living_room_tv_backlight
+      - light.tv_backlight
   - type: turn_off
     device_id: 6c924efb38913f1b579d735ae7bdc72f
     entity_id: remote.living_room_roku

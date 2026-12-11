@@ -1,7 +1,7 @@
 - id: "1635443891538"
   name: Movie Time
   entities:
-    light.living_room_tv_backlight:
+    light.tv_backlight:
       min_color_temp_kelvin: 2000
       max_color_temp_kelvin: 6535
       min_mireds: 153
@@ -107,7 +107,7 @@
         - light.living_room_floor_lamp_middle
         - light.living_room_floor_lamp_bottom
       state: "off"
-    fan.air_filter:
+    fan.air_filter_office:
       preset_modes:
         - Auto
       direction: forward
@@ -151,7 +151,7 @@
       icon: mdi:lightbulb-group
       supported_features: 40
       state: "on"
-    light.living_room_tv_backlight:
+    light.tv_backlight:
       min_mireds: 153
       max_mireds: 500
       effect_list:
@@ -434,7 +434,7 @@
       friendly_name: Under Cabinet Lights
       supported_features: 33
       state: "on"
-    light.living_room_tv_backlight:
+    light.tv_backlight:
       min_mireds: 153
       max_mireds: 500
       effect_list:

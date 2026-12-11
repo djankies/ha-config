@@ -86,7 +86,7 @@
         {% set data = namespace(numbers=[]) %}
         {% set reject_list = 
             [
-              'sensor.braava_jet_battery_level',
+              'sensor.bj_battery_level',
               'sensor.skye_collar_battery_level',
             ] %}
         {% set list = states.sensor 
@@ -460,15 +460,15 @@
     - name: "What to wear today"
       unique_id: 3c9b9479-3ba0-4f38-b59e-8232e0216952
       state: >-
-        {% if state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 32 %}
+        {% if state_attr('weather.home','forecast')[0]['temperature']|float < 32 %}
           full winter gear
-        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 46 %}
+        {% elif state_attr('weather.home','forecast')[0]['temperature']|float < 46 %}
           long pants & a heavy jacket
-        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 58 %}
+        {% elif state_attr('weather.home','forecast')[0]['temperature']|float < 58 %}
           long pants & a sweater or jacket
-        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 68 %}
+        {% elif state_attr('weather.home','forecast')[0]['temperature']|float < 68 %}
           Long pants & a light sweater or jacket
-        {% elif state_attr('weather.openweathermap','forecast')[0]['temperature']|float < 78 %}
+        {% elif state_attr('weather.home','forecast')[0]['temperature']|float < 78 %}
           long pants & a T-shirt
         {% else %}
           shorts & a T-shirt
@@ -477,7 +477,7 @@
     - name: "Need an umbrella today"
       unique_id: 1aebd8fa-2924-4f14-9722-3488bbb90f21
       state: >-
-        {% if state_attr('weather.openweathermap','forecast')[0]['precipitation_probability'] > 10 %}
+        {% if state_attr('weather.home','forecast')[0]['precipitation_probability'] > 10 %}
           true
         {% else %}
           false
@@ -488,8 +488,8 @@
       unique_id: 55da4f4c-462d-405a-a5ef-82415682b30f
       icon: mdi:television
       state: >-
-        {% if states('light.living_room_tv_backlight') == 'on' %}
-        {{ state_attr('light.living_room_tv_backlight','brightness')}}
+        {% if states('light.tv_backlight') == 'on' %}
+        {{ state_attr('light.tv_backlight','brightness')}}
         {% else %}0
         {% endif %}
 

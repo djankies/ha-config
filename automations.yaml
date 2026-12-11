@@ -458,7 +458,7 @@
           - light.master_bathroom_shower_lights
           - light.master_bedroom_floor_lamp
           - light.master_bedroom_main_lights
-          - light.living_room_tv_backlight
+          - light.tv_backlight
           - light.living_room_ceiling_lights
           - light.living_room_floor_lamp
     default: []
@@ -484,7 +484,7 @@
       sequence:
       - service: tts.cloud_say
         data:
-          entity_id: media_player.master_bedroom_homepod
+          entity_id: media_player.master_bedroom
           message: Don’t forget to take the trash can out before going to sleep.
     - conditions:
       - condition: state
@@ -507,7 +507,7 @@
       sequence:
       - service: tts.cloud_say
         data:
-          entity_id: media_player.master_bedroom_homepod
+          entity_id: media_player.master_bedroom
           message: Don’t forget to take out the recycle bin before going to sleep.
     default: []
   mode: single
@@ -1126,7 +1126,7 @@
   action:
   - service: cover.open_cover
     target:
-      entity_id: cover.garage_door_3
+      entity_id: cover.garage_door_template
   mode: single
 - id: '1634748540183'
   alias: Tag Close Garage is scanned
@@ -1140,7 +1140,7 @@
   action:
   - service: cover.close_cover
     target:
-      entity_id: cover.garage_door_3
+      entity_id: cover.garage_door_template
   mode: single
 - id: '1634748988489'
   alias: Kitchen lights
@@ -1318,7 +1318,7 @@
     at: 09:00:00
   condition:
   - condition: numeric_state
-    entity_id: sensor.ble_moisture_soil_quality_meter
+    entity_id: sensor.flower_care_moisture
     below: 16
   action:
   - service: notify.residents
@@ -1939,7 +1939,7 @@
   action:
   - service: cover.toggle
     target:
-      entity_id: cover.garage_door_3
+      entity_id: cover.garage_door_template
   mode: single
 - id: '1646849891124'
   alias: Dog Gate Reminder
@@ -2731,7 +2731,7 @@
   trigger:
   - platform: template
     value_template: "{{ (\n    states('sensor.bed_occupants_count') | int >= 1\n      and
-      is_state('sensor.daniels_iphone_13_pro_max_battery_state','Charging')\n      and
+      is_state('sensor.daniel_s_iphone_14_pro_max_battery_state','Charging')\n      and
       is_state('person.daniel','home')\n) \nand \n  (\n    now().hour > 18  \n    or
       now().hour < 4\n  )\n}}"
   condition: []
@@ -2840,7 +2840,7 @@
       - service: cover.toggle
         data: {}
         target:
-          entity_id: cover.garage_door_3
+          entity_id: cover.garage_door_template
     - conditions:
       - condition: trigger
         id: front_door
@@ -3203,7 +3203,7 @@
       - 178b7303bb04e26cddf25897dec95004
       - cf4e4f1b075de1023441f9e503465c08
       entity_id:
-      - switch.daniels_office_lamp
+      - switch.office_lamp_control
   mode: single
 - id: '1680960869822'
   alias: Garage webhook controller
@@ -3221,7 +3221,7 @@
   - service: cover.toggle
     data: {}
     target:
-      entity_id: cover.garage_door_3
+      entity_id: cover.garage_door_template
   mode: single
 - id: '1686376800832'
   alias: 3D Printer Notification
